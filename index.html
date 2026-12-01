@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uma Telugu Tech Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Telugu:wght@500;700&family=Noto+Sans+Telugu:wght@400;600&family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="static.js"></script>
+<style>
+/* VOICE: a busy newsroom desk for one Telugu tech creator — fast, factual, ready to record.
+   IDEA: a broadcast control room: rundown cards, each with its own on-air graphic.
+   PICTURE: every story carries a generated 16:9 broadcast card (icon, Telugu headline, price) usable as B-roll.
+   COLOUR and TYPE: classic tech — deep circuit navy and electric blue, cool grey panels; Space Grotesk + Anek Telugu titles.
+   LAYOUT: masthead band, sticky tab row, board of cards, a script tray pinned at the bottom. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0a0e1a);--ink:light-dark(#0b1b3f,#eef2ff);--body:light-dark(#334155,#c7d0e0);--mute:light-dark(#64748b,#94a3b8);--line:light-dark(#e2e8f0,#1f2a44);--card:light-dark(#ffffff,#111a2e);--mist:light-dark(#eef4ff,#16223d);--g:#2563eb;--gd:light-dark(#1d4ed8,#93c5fd);--te:light-dark(#b45309,#fbbf24);--price:light-dark(#047857,#34d399);--hot:light-dark(#e11d48,#fb7185)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter","Noto Sans Telugu",system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3{font-family:"Space Grotesk","Anek Telugu","Noto Sans Telugu",sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px)}
+.mast{background:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(115deg,var(--m1) 0%,var(--m2) 40%,var(--m3) 75%,var(--m4) 100%);color:#fff;border-bottom:6px solid;border-image:linear-gradient(90deg,#2563eb,#7c3aed,#db2777,#ea580c,#d97706,#16a34a,#0891b2) 1}
+.card{border-top:4px solid var(--c,var(--line))}
+.tag{background:color-mix(in srgb,var(--c,#2563eb) 14%,transparent)!important;color:light-dark(var(--c,#1d4ed8),color-mix(in srgb,var(--c,#2563eb) 50%,white))!important}
+.specs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+.spb{padding:0;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer;overflow:hidden;font:600 11px Inter,sans-serif;text-align:center}
+.spb canvas{width:100%;aspect-ratio:16/9;display:block}.spb span{display:block;padding:3px 2px}
+.spb:hover{border-color:var(--c,var(--g))}
+.thumb{width:100%;aspect-ratio:16/9;border-radius:10px;display:block;background:#0a1630}
+.ph{display:flex;gap:8px;flex-wrap:wrap}
+.ph figure{margin:0;width:96px}.ph img{width:96px;height:64px;object-fit:cover;border-radius:6px;display:block}
+.ph figcaption{display:flex;gap:4px}.ph figcaption button{font-size:12px;padding:2px 6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;cursor:pointer;min-height:28px}
+.mini{font:600 13px Inter,sans-serif;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:36px;display:inline-flex;align-items:center;gap:4px}
+.mini input{display:none}
+.phb{padding:0;border:0;background:none;cursor:zoom-in;display:block;width:100%;color:inherit;font:inherit}
+.pv{position:fixed;inset:0;z-index:20;background:rgba(5,7,13,.88);display:flex;align-items:center;justify-content:center;padding:16px}
+.pv[hidden]{display:none}
+.pvbox{width:min(1100px,100%);display:flex;flex-direction:column;gap:12px}
+.pvimg{position:relative;aspect-ratio:16/9;max-height:78vh;background:#0b0d12;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.pvimg img{width:100%;height:100%;object-fit:contain}
+#pvLoad{position:absolute;color:#fff;font-weight:600}
+.pvbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#fff}
+.pvbar label.b{font:600 15px Inter,sans-serif;padding:10px 18px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center;color:#fff;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.08)}
+.pvbar button.b.alt{color:#fff;border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.08)}
+#pvT{flex:1 1 160px;text-align:center;font-weight:600}
+.dz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:20px;align-items:start}
+.dz-cvw{background:repeating-conic-gradient(#e2e8f0 0 25%,#f8fafc 0 50%) 0 0/20px 20px;border-radius:12px;padding:10px;display:flex;justify-content:center}
+#dzCv{max-width:100%;max-height:72vh;width:auto;height:auto;display:block;border-radius:6px;box-shadow:0 10px 30px rgba(2,6,23,.25);touch-action:none;cursor:move}
+.dz-panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 14px;max-height:calc(100vh - 140px);overflow:auto;position:sticky;top:70px}
+.dz-panel details{border-bottom:1px solid var(--line);padding:10px 0}.dz-panel summary{font-weight:700;cursor:pointer;min-height:32px;color:var(--ink)}
+.dz-grid{display:grid;gap:8px;margin-top:8px}.dz-f{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--mute)}
+.dz-f input[type=range]{width:100%;min-height:28px;padding:0}.dz-f input[type=color]{width:44px;height:36px;padding:2px;min-height:0}.dz-f select,.dz-f textarea{width:100%}
+.dz-inl{display:flex;gap:6px;align-items:center}.dz-inl input[type=range]{flex:1}
+.dz-tpl,.dz-sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dz-tpl .chip{min-height:36px;padding:6px 12px}
+.dz-gen{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.dz-sw{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}.dz-swb{height:38px;border-radius:8px;border:2px solid transparent;cursor:pointer}.dz-swb:hover{border-color:var(--ink)}
+.dz-fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;max-height:230px;overflow:auto;padding:2px}
+.dz-font{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px;cursor:pointer;font-size:20px;line-height:1.2;min-height:56px}.dz-font small{display:block;font:500 10px Inter,sans-serif;color:var(--mute);margin-top:2px}.dz-font.on{border-color:var(--g);box-shadow:0 0 0 2px var(--g) inset}
+.dz-ai{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}.dz-ai figure{margin:0;display:flex;flex-direction:column;gap:4px}.dz-ai canvas{width:100%;height:auto;border-radius:6px;border:1px solid var(--line)}
+.dz-quick{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.dz-qh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.dz-qh b{font-size:17px}
+#dzQText{width:100%;font:600 20px/1.4 "Anek Telugu","Noto Sans Telugu",Inter,sans-serif;resize:vertical}
+.dz-qrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 12px}.dz-qrow label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--mute)}
+.dz-qrow select,.dz-qrow input[type=number]{min-height:38px;padding:6px 8px;font-size:14px}.dz-qrow input[type=color]{width:52px;height:38px;padding:2px;min-height:0}.dz-qrow input[type=range]{flex:1;min-height:28px;padding:0}
+.dz-bgt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.dz-bgtb{padding:0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;overflow:hidden;font:600 11px Inter,sans-serif}.dz-bgtb canvas{width:100%;aspect-ratio:16/9;display:block}.dz-bgtb span{display:block;padding:3px}.dz-bgtb.on{border-color:var(--g)}
+.dz-selbox{background:var(--mist);margin:8px -8px 0;padding:10px 8px!important;border-radius:10px}
+.dz-styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;max-height:210px;overflow:auto}.dz-stb{padding:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;overflow:hidden;font:600 11px Inter,sans-serif}.dz-stb canvas{width:100%;height:auto;display:block}.dz-stb span{display:block;padding:2px}.dz-stb:hover{border-color:var(--g)}
+.dz-syms{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin-top:8px}.dz-symb{padding:2px;border:1px solid var(--line);border-radius:8px;background:#334155;cursor:pointer}.dz-symb canvas{width:100%;height:auto;display:block}.dz-symb:hover{border-color:var(--g)}
+.dz-emoji{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px}.dz-emb{font-size:24px;line-height:1;padding:6px 0;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;min-height:40px}
+.dz-pcats{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.dz-pcats .chip{flex:none;min-height:34px;padding:4px 10px}.dz-pcats small{opacity:.6}.dz-quick .chip.on{background:var(--mist);border-color:var(--g);color:var(--gd)}
+.dz-grades{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}.dz-gb{padding:0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;overflow:hidden;font:600 10px Inter,sans-serif}.dz-gb canvas{width:100%;height:auto;display:block}.dz-gb span{display:block;padding:2px}.dz-gb.on{border-color:var(--g)}
+.dz-cropw{background:#000;border-radius:10px;padding:8px}
+.dz-qact{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}.dz-del{color:#dc2626!important;border-color:#fca5a5!important}
+.dz-scn{grid-template-columns:repeat(2,1fr)}
+.dz-brw{background:#0b1020;border-radius:10px;max-height:66vh;overflow:auto;display:flex;justify-content:center;align-items:flex-start}#dzBrCv{max-width:100%;max-height:66vh;display:block;touch-action:none;cursor:crosshair}
+.dz-brbar label{display:flex;align-items:center;gap:6px;color:#e2e8f0;font-size:13px;font-weight:600}.dz-brbar input[type=range]{width:110px;min-height:28px;padding:0}
+.dz-face{padding:2px;border:1px solid var(--line);border-radius:8px;background:repeating-conic-gradient(#cbd5e1 0 25%,#f8fafc 0 50%) 0 0/12px 12px;cursor:pointer;width:72px;display:flex;flex-direction:column;align-items:center}.dz-face img{width:64px;height:64px;object-fit:contain}.dz-face span{font:600 10px Inter,sans-serif;color:#0f172a;background:#fff;border-radius:4px;padding:0 3px}
+.dz-panel .chip.on{background:var(--mist);border-color:var(--g);color:var(--gd)}
+.dz-layers{list-style:none;padding:0;margin:8px 0 0}.dz-layers li{display:flex;justify-content:space-between;gap:6px;align-items:center;padding:4px;border-radius:8px}.dz-layers li.on{background:var(--mist)}
+.dz-ln{background:none;border:0;color:var(--ink);font:600 13px Inter,"Noto Sans Telugu",sans-serif;text-align:left;cursor:pointer;flex:1;min-height:34px}.dz-layers .mini{min-height:30px;padding:2px 8px}
+@media(max-width:900px){.dz{grid-template-columns:minmax(0,1fr)}.dz-panel{position:static;max-height:none}}
+.mast .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.mast h1{font-size:clamp(32px,5vw,48px)}
+.mast p{margin:6px 0 0;opacity:.92}
+.figs{display:flex;gap:28px;flex-wrap:wrap}
+.figs b{display:block;font:700 clamp(28px,4vw,40px)/1 "Anek Telugu",sans-serif}
+.figs span{font-size:13px;opacity:.9}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav a{flex:none;padding:10px 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.scroll{overflow-x:auto}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 14px Inter,sans-serif;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--mist);border-color:var(--g);color:var(--gd)}
+input,select,textarea{font:16px Inter,"Noto Sans Telugu",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+button.b{font:600 15px Inter,sans-serif;padding:10px 18px;border-radius:10px;border:0;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;min-height:44px;cursor:pointer}
+button.b.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.sec-h h2{font-size:clamp(26px,3.4vw,34px)}
+.sub{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.card.s3{box-shadow:0 0 0 2px var(--hot)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:13px;color:var(--mute);align-items:center}
+.tag{background:var(--mist);color:var(--gd);border-radius:6px;padding:2px 8px;font-weight:600}
+.imp{color:var(--hot);font-weight:700}
+.card h3{font-size:20px}
+.te{font-family:"Anek Telugu","Noto Sans Telugu",sans-serif;font-weight:700;font-size:19px;color:var(--te);line-height:1.45}
+.card p{margin:0}
+.card ul{margin:0;padding-left:18px;font-size:15px}
+.price{font:700 18px Inter,sans-serif;white-space:nowrap;color:var(--price)}
+.card p,.card ul{color:var(--body)}
+.mast .figs b{color:#fde68a}
+.mast h1{color:#fff}.mast p{color:#dbeafe}
+nav a[aria-current=page]{background:linear-gradient(135deg,var(--t1,var(--a1)),var(--t2,var(--a2)))!important;color:#fff!important}
+:root{--a1:#db2777;--a2:#f97316;--m1:#1e1b4b;--m2:#7c3aed;--m3:#db2777;--m4:#f97316}
+:root[data-accent=blue]{--a1:#1d4ed8;--a2:#0ea5e9;--m1:#0b1437;--m2:#1e3a8a;--m3:#0369a1;--m4:#0ea5e9}
+:root[data-accent=purple]{--a1:#6d28d9;--a2:#c026d3;--m1:#140a33;--m2:#4c1d95;--m3:#7e22ce;--m4:#c026d3}
+:root[data-accent=green]{--a1:#047857;--a2:#22c55e;--m1:#022c22;--m2:#065f46;--m3:#059669;--m4:#84cc16}
+:root[data-accent=orange]{--a1:#c2410c;--a2:#f59e0b;--m1:#2b0f02;--m2:#7c2d12;--m3:#c2410c;--m4:#f59e0b}
+:root[data-accent=red]{--a1:#b91c1c;--a2:#f43f5e;--m1:#1f0505;--m2:#7f1d1d;--m3:#b91c1c;--m4:#f43f5e}
+:root[data-accent=teal]{--a1:#0f766e;--a2:#06b6d4;--m1:#042f2e;--m2:#115e59;--m3:#0e7490;--m4:#22d3ee}
+:root[data-accent=gold]{--a1:#a16207;--a2:#eab308;--m1:#1c1302;--m2:#422006;--m3:#a16207;--m4:#eab308}
+:root[data-accent=dark]{--a1:#334155;--a2:#64748b;--m1:#020617;--m2:#0f172a;--m3:#1e293b;--m4:#334155}
+:root:not([data-accent]) nav a:nth-child(9n+1),:root[data-accent=multi] nav a:nth-child(9n+1){--t1:#e11d48;--t2:#f97316}
+:root:not([data-accent]) nav a:nth-child(9n+2),:root[data-accent=multi] nav a:nth-child(9n+2){--t1:#7c3aed;--t2:#c026d3}
+:root:not([data-accent]) nav a:nth-child(9n+3),:root[data-accent=multi] nav a:nth-child(9n+3){--t1:#dc2626;--t2:#f43f5e}
+:root:not([data-accent]) nav a:nth-child(9n+4),:root[data-accent=multi] nav a:nth-child(9n+4){--t1:#1d4ed8;--t2:#0ea5e9}
+:root:not([data-accent]) nav a:nth-child(9n+5),:root[data-accent=multi] nav a:nth-child(9n+5){--t1:#047857;--t2:#22c55e}
+:root:not([data-accent]) nav a:nth-child(9n+6),:root[data-accent=multi] nav a:nth-child(9n+6){--t1:#c2410c;--t2:#f59e0b}
+:root:not([data-accent]) nav a:nth-child(9n+7),:root[data-accent=multi] nav a:nth-child(9n+7){--t1:#0f766e;--t2:#06b6d4}
+:root:not([data-accent]) nav a:nth-child(9n+8),:root[data-accent=multi] nav a:nth-child(9n+8){--t1:#db2777;--t2:#a855f7}
+:root:not([data-accent]) nav a:nth-child(9n+9),:root[data-accent=multi] nav a:nth-child(9n+9){--t1:#a16207;--t2:#eab308}
+.dropz{border:2px dashed color-mix(in srgb,var(--c,var(--a1)) 55%,var(--line));border-radius:10px;padding:10px 12px;font-size:13px;color:var(--mute);cursor:copy;background:color-mix(in srgb,var(--c,var(--a1)) 6%,transparent)}.dropz:focus,.dropz.over{outline:none;border-style:solid;border-color:var(--c,var(--a1));color:var(--ink);background:color-mix(in srgb,var(--c,var(--a1)) 14%,transparent)}.dropz kbd{font:600 11px Inter,sans-serif;border:1px solid var(--line);border-radius:4px;padding:0 4px;background:var(--card)}.dropz a{color:var(--gd);font-weight:600}
+.pvsw{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.5);cursor:pointer;padding:0}.pvsw[aria-pressed=true]{outline:3px solid #fff;outline-offset:1px}#pvCol{flex-wrap:wrap;max-width:330px}
+.sline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 6px}.sp{background:var(--mist);border-radius:8px;padding:4px 8px;font-size:13.5px}.sp.best{outline:2px solid var(--price)}.sp em{color:var(--hot);font-style:normal}
+.tbox{background:var(--card);border:2px solid var(--a1);border-radius:16px;padding:14px 16px;margin:0 0 14px}.tbox-h{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:baseline}.tbox h3{font-size:20px}.tbox h4{font-size:15px;margin:10px 0 6px}
+.tcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.tbox ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}.tm{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--mist)}.tm-a{font-weight:800;color:#fff;border-radius:8px;padding:4px 8px;white-space:nowrap}.tm.dn .tm-a{background:var(--price)}.tm.up .tm-a{background:var(--hot)}
+.deal-ctx{background:color-mix(in srgb,var(--te) 12%,var(--card));border:1px solid color-mix(in srgb,var(--te) 40%,transparent);border-radius:12px;padding:12px 14px;margin:0 0 14px;color:var(--body)}
+.deal-hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:14px}.deal-hero button{all:unset;cursor:pointer;display:grid;gap:4px;padding:14px 16px;border-radius:14px;color:#fff;background:linear-gradient(135deg,var(--m2),var(--m3),var(--m4))}.deal-hero span{font-size:12px;opacity:.85;text-transform:uppercase;letter-spacing:.06em}.deal-hero b{font-size:18px}.deal-hero em{font-style:normal;font-weight:700}
+.deal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin:14px 0}.deal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column}.deal h3{font-size:18px;margin-top:8px}
+.deal-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.deal-pct{background:var(--a1);color:#fff;font-weight:800;border-radius:999px;padding:3px 10px}
+.deal-p{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.deal-p b{font-size:26px;color:var(--price)}.deal-p s{color:var(--mute)}.deal-p span{font-weight:700;color:var(--hot)}
+.deal-ch{all:unset;cursor:zoom-in;display:block;width:100%;background:var(--mist);border-radius:10px;padding:4px 0}.deal-ch:focus-visible{outline:2px solid var(--a1)}
+.deal-cards{list-style:none;padding:0;margin:4px 0;display:grid;gap:4px;font-size:13.5px;color:var(--body)}
+.dtlbox{width:min(980px,100%);max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:16px;padding:22px}
+.dtlbox h2{font-size:clamp(24px,3vw,32px)}.dtl-hd{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;border-top:6px solid var(--c,var(--a1));padding-top:12px}
+.dtl-spec{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--line)}.dtl-spec b{color:var(--c,var(--a1))}.dtl-spec .v{font-weight:700}.dtl-spec .en{color:var(--body)}.dtl-spec .tt{font-family:"Anek Telugu","Noto Sans Telugu",sans-serif;color:var(--te);font-size:17px}
+.dtl-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}.dtl-two section{background:var(--mist);border-radius:12px;padding:12px 14px}.dtl-two h3{font-size:17px;margin-bottom:6px}.dtl-two ul{margin:0;padding-left:18px}
+.dtl-verd{margin-top:14px;padding:14px;border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--c,var(--a1)) 18%,transparent),transparent);border:1px solid var(--line)}
+@media(max-width:600px){.dtl-spec{grid-template-columns:minmax(0,1fr)}}
+.accents{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.accents button{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.6);cursor:pointer;padding:0}.accents button[aria-pressed=true]{outline:3px solid #fff;outline-offset:2px}
+.sec-h h2{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:auto;padding-top:6px;font-size:14px}
+.row a{color:var(--gd);font-weight:600}
+label.pick{display:inline-flex;gap:6px;align-items:center;font-weight:600;cursor:pointer;min-height:40px}
+label.pick input{width:20px;height:20px;min-height:0;accent-color:var(--g)}
+.empty{padding:28px;border:1px dashed var(--line);border-radius:14px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.num{text-align:right;white-space:nowrap;font-weight:700}
+.bracket{margin:0 0 30px}
+.bracket h3{font-size:24px;margin:0 0 4px}
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--ink);color:var(--bg);padding:12px max(5vw,16px);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.tray[hidden]{display:none}
+.tray .b{background:var(--g)}
+.studio{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px}
+.studio .f{display:flex;flex-direction:column;gap:12px}
+.studio label{font-weight:600;font-size:14px;display:flex;flex-direction:column;gap:6px}
+#out{white-space:pre-wrap;background:var(--mist);border-radius:14px;padding:18px;min-height:340px;font:16px/1.7 "Noto Sans Telugu",Inter,sans-serif;overflow-wrap:anywhere}
+.sel li{font-size:14px}
+.note{font-size:13px;color:var(--mute)}
+.reqs li{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+@media(max-width:760px){.studio{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-weight:600}.stack td:empty{display:none}td.num{text-align:start}}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-2px)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band mast"><div class="wrap">
+  <div><h1>Uma Telugu Tech · డైలీ డెస్క్</h1><p id="mastDate">Loading today's rundown…</p>
+  <div class="accents" id="accents" role="group" aria-label="App colour theme"></div></div>
+  <div class="figs"><div><b id="fToday">–</b><span>stories today</span></div><div><b id="fHot">–</b><span>very important</span></div><div><b id="fPhones">–</b><span>phones ranked</span></div></div>
+</div></header>
+<nav><div class="scroll" id="tabs">
+  <a href="#today">Today · ఈరోజు</a><a href="#yesterday">Yesterday · నిన్న</a><a href="#important">Very important</a><a href="#mobiles">Mobiles by price</a><a href="#best">Camera · Gaming · All-rounder</a><a href="#upcoming">Launches & upcoming</a><a href="#deals">Price drops · ధర తగ్గింపు</a><a href="#design">Thumbnail designer</a><a href="#broll">B-roll photos</a><a href="#studio">Script studio</a><a href="#topics">Request topics</a><a href="#archive">Archive</a>
+</div></nav>
+<main class="band"><div class="wrap" id="view"><div class="empty">Loading…</div></div></main>
+<div id="pv" class="pv" hidden role="dialog" aria-modal="true" aria-label="Image preview"><div class="pvbox"><div class="pvimg"><canvas id="pvCv" width="1920" height="1080" style="width:100%;height:100%;object-fit:contain" role="img" aria-label="Image preview"></canvas><img id="pvImg" alt="Photo preview" hidden><span id="pvLoad">Loading…</span></div><div class="pvbar"><button id="pvPrev" class="b alt" aria-label="Previous image">‹ Prev</button><span id="pvT"></span><button id="pvNext" class="b alt" aria-label="Next image">Next ›</button><span id="pvCol" class="dz-inl" title="Colour for this product's images"></span><span id="pvPh" class="dz-inl"><label class="b alt" style="cursor:pointer">Add photo here<input type="file" accept="image/*" id="pvUp" hidden></label><button id="pvNone" class="b alt">No photo</button></span><button id="pvDl" class="b">Download</button><button id="pvX" class="b alt">Close</button></div></div></div>
+<div id="dtl" class="pv" hidden role="dialog" aria-modal="true" aria-label="Full product details"><div class="pvbox dtlbox" id="dtlBox"></div></div>
+<div id="flash" hidden style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;max-width:90vw"></div>
+<div class="tray" id="tray" hidden><span id="trayTxt"></span><span style="display:flex;gap:8px"><button class="b alt" id="trayClear" style="color:inherit">Clear</button><button class="b" id="trayGo">Write script →</button></span></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
+const CATS={mobiles:'Mobiles',ai:'AI',laptops:'Laptops & PCs',robots:'Robots',bikes:'Bikes',cars:'Cars & EVs',updates:'Software updates',telecom:'Telecom & apps',space:'Space',policy:'Policy & business',gadgets:'Gadgets'};
+const LANGS={te:'Telugu script (తెలుగు లిపి)',mix:'Mixed: Telugu + English tech words',tanglish:'Telugu in English letters (Tanglish)',en:'English'};
+let savedOpt={};try{savedOpt=JSON.parse(localStorage.getItem('umaOpt')||'{}')||{}}catch{}
+const S={opt:{lang:'mix',vtype:'bulletin',vlen:'6 minutes',extra:'',...savedOpt},days:[],phones:null,photos:{},assets:null,dl:null,bsrc:'today',reqs:[],cat:'all',q:'',sel:new Map(),archive:null,db:null,user:null,uid:null,sample:null,ctrl:null,saved:[]};
+let loadTimer=null,loaded=false;
+
+const card=(it,day)=>{
+  const k='n:'+(day||'')+':'+it.id, on=S.sel.has(k), url=safeUrl(it.url);
+  const yt='https://www.youtube.com/results?search_query='+encodeURIComponent(it.title||'');
+  return `<article class="card ${it.star>=3?'s3':''}" style="--c:${(PAL[it.cat]||PAL.gadgets).a}">
+  <button class="phb thumbb" data-pv="${esc(k)}|#0" title="Preview"><canvas class="thumb" width="640" height="360" data-art="${esc(k)}" role="img" aria-label="${esc('B-roll card: '+(it.title||''))}"></canvas></button>
+  <div class="meta"><span class="tag">${esc(CATS[it.cat]||it.cat)}</span>${it.star>=3?'<span class="imp">Very important</span>':it.star==2?'<span>Important</span>':''}${it.india?'<span>India</span>':''}${it.when?`<span>${esc(it.when)}</span>`:''}</div>
+  <h3>${esc(it.title)}</h3>${it.te?`<div class="te">${esc(it.te)}</div>`:''}
+  <p>${esc(it.summary)}</p>
+  ${it.points&&it.points.length?`<ul>${it.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}
+  ${it.price?`<div class="price">${esc(it.price)}</div>`:''}
+  ${specStrip(k)}${photoStrip(k)}${dropZone(k,it)}
+  <div class="row"><button class="mini" data-dtl="${esc(k)}">${exOf(k)?'📘 Full details':'📘 Details'}</button><button class="mini" data-aiimg="${esc(k)}">✨ AI image</button><button class="mini" data-pv="${esc(k)}|#0">Preview images</button><button class="mini" data-zipk="${esc(k)}">All images (ZIP)</button>${S.assets?`<label class="mini">Add photos<input type="file" accept="image/*" multiple data-up="${esc(k)}"></label>`:''}</div>
+  <div class="row" style="padding-top:0"><label class="pick"><input type="checkbox" data-k="${esc(k)}" ${on?'checked':''}> Add to script</label>${url?`<a href="${esc(url)}" target="_blank" rel="noopener">Source: ${esc(it.src||'link')}</a>`:''}<a href="${esc(yt)}" target="_blank" rel="noopener">YouTube</a></div></article>`};
+
+/* ---------- B-roll art (1920x1080 coordinate space) ---------- */
+const skey=k=>k.replace(/[^A-Za-z0-9_\-.~:@+]/g,'-').slice(0,180);
+const photosOf=k=>(S.photos[skey(k)]||{}).items||[];
+const photoStrip=k=>{const ps=photosOf(k);return ps.length?`<div class="ph">${ps.map(p=>{const u=String(p.url||'');const ok=u.startsWith('/_blob/')||u.startsWith('https://');return ok?`<figure><button class="phb" data-pvph="${esc(k)}|${esc(p.id)}" title="Preview photo"><img src="${esc(u)}" alt="${esc(p.name||'photo')}" loading="lazy"></button><figcaption>${ps[0]===p?'<span class="note">In images</span>':`<button data-cover="${esc(k)}|${esc(p.id)}" title="Use this photo in the images">Use</button>`}<button data-rmph="${esc(k)}|${esc(p.id)}" title="Remove photo">✕</button></figcaption></figure>`:''}).join('')}</div>`:''};
+const kindOf=k=>k[0]==='n'?'news':'phone';
+const rr=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
+const wrap=(c,t,max,lines)=>{const words=String(t||'').split(/\s+/),out=[];let cur='';for(const w of words){const n=cur?cur+' '+w:w;if(c.measureText(n).width>max&&cur){out.push(cur);cur=w}else cur=n}if(cur)out.push(cur);if(out.length>lines){out.length=lines;out[lines-1]=out[lines-1].replace(/\s*\S*$/,'')+'…'}return out};
+const ICON={
+ mobiles(c){c.save();c.rotate(-.14);rr(c,-120,-230,240,460,38);c.fillStyle='#0d1b3a';c.fill();c.lineWidth=10;c.strokeStyle=Q.l;c.stroke();rr(c,-100,-205,200,410,24);const g=c.createLinearGradient(-100,-205,100,205);g.addColorStop(0,Q.a);g.addColorStop(1,Q.b);c.fillStyle=g;c.fill();c.fillStyle='rgba(255,255,255,.85)';rr(c,-30,-190,60,10,5);c.fill();c.restore()},
+ bikes(c){for(const x of[-180,190]){c.lineWidth=34;c.strokeStyle='#0d1b3a';c.beginPath();c.arc(x,110,105,0,7);c.stroke();c.lineWidth=8;c.strokeStyle=Q.l;c.beginPath();c.arc(x,110,72,0,7);c.stroke();c.fillStyle=Q.l;c.beginPath();c.arc(x,110,22,0,7);c.fill()}
+  c.strokeStyle=Q.l;c.lineWidth=16;c.beginPath();c.moveTo(-180,110);c.lineTo(-60,10);c.moveTo(190,110);c.lineTo(120,-110);c.moveTo(100,-130);c.lineTo(190,-150);c.stroke();
+  c.fillStyle='#1e293b';rr(c,-60,-10,150,110,20);c.fill();c.strokeStyle='#64748b';c.lineWidth=6;for(let i=0;i<4;i++){c.beginPath();c.moveTo(-40,15+i*22);c.lineTo(70,15+i*22);c.stroke()}
+  const g=c.createLinearGradient(-40,-120,130,-20);g.addColorStop(0,Q.a);g.addColorStop(1,Q.b);c.fillStyle=g;c.beginPath();c.moveTo(-30,-40);c.quadraticCurveTo(-10,-125,90,-120);c.lineTo(130,-60);c.quadraticCurveTo(60,-20,-30,-40);c.fill();
+  c.fillStyle='#0d1b3a';rr(c,-200,-55,190,36,18);c.fill();c.fillStyle=Q.b;c.beginPath();c.arc(150,-120,22,0,7);c.fill()},
+ cars(c){c.fillStyle=Q.a;c.beginPath();c.moveTo(-260,60);c.lineTo(-240,-10);c.lineTo(-130,-30);c.lineTo(-60,-120);c.lineTo(120,-120);c.lineTo(200,-30);c.lineTo(260,0);c.lineTo(260,60);c.closePath();c.fill();c.fillStyle=Q.b;c.beginPath();c.moveTo(-40,-100);c.lineTo(20,-100);c.lineTo(20,-40);c.lineTo(-100,-40);c.closePath();c.fill();c.beginPath();c.moveTo(45,-100);c.lineTo(110,-100);c.lineTo(165,-40);c.lineTo(45,-40);c.closePath();c.fill();for(const x of[-150,150]){c.fillStyle='#0d1b3a';c.beginPath();c.arc(x,60,62,0,7);c.fill();c.fillStyle=Q.l;c.beginPath();c.arc(x,60,28,0,7);c.fill()}},
+ robots(c){c.strokeStyle=Q.l;c.lineWidth=12;c.beginPath();c.moveTo(0,-200);c.lineTo(0,-150);c.stroke();c.fillStyle=Q.b;c.beginPath();c.arc(0,-210,20,0,7);c.fill();rr(c,-150,-150,300,220,50);c.fillStyle=Q.a;c.fill();rr(c,-115,-110,230,140,34);c.fillStyle='#0d1b3a';c.fill();c.fillStyle=Q.b;for(const x of[-50,50]){c.beginPath();c.arc(x,-45,26,0,7);c.fill()}rr(c,-110,90,220,140,30);c.fillStyle=Q.a;c.fill()},
+ ai(c){c.strokeStyle=Q.l;c.lineWidth=12;for(let i=-2;i<=2;i++){const p=i*55;c.beginPath();c.moveTo(p,-230);c.lineTo(p,-160);c.moveTo(p,160);c.lineTo(p,230);c.moveTo(-230,p);c.lineTo(-160,p);c.moveTo(160,p);c.lineTo(230,p);c.stroke()}rr(c,-165,-165,330,330,40);const g=c.createLinearGradient(-165,-165,165,165);g.addColorStop(0,Q.a);g.addColorStop(1,Q.b);c.fillStyle=g;c.fill();c.fillStyle='#fff';c.font='700 150px "Space Grotesk",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('AI',0,8)},
+ laptops(c){rr(c,-220,-170,440,280,22);c.fillStyle='#0d1b3a';c.fill();rr(c,-195,-145,390,230,12);const g=c.createLinearGradient(-195,-145,195,85);g.addColorStop(0,Q.a);g.addColorStop(1,Q.b);c.fillStyle=g;c.fill();c.fillStyle=Q.l;c.beginPath();c.moveTo(-270,120);c.lineTo(270,120);c.lineTo(230,160);c.lineTo(-230,160);c.closePath();c.fill()},
+ space(c){c.fillStyle='#f97316';c.beginPath();c.moveTo(-40,170);c.lineTo(0,290);c.lineTo(40,170);c.fill();c.fillStyle='#e6edf9';c.beginPath();c.moveTo(0,-250);c.quadraticCurveTo(110,-120,80,170);c.lineTo(-80,170);c.quadraticCurveTo(-110,-120,0,-250);c.fill();c.fillStyle=Q.a;c.beginPath();c.arc(0,-60,40,0,7);c.fill();c.beginPath();c.moveTo(-80,60);c.lineTo(-150,190);c.lineTo(-80,170);c.moveTo(80,60);c.lineTo(150,190);c.lineTo(80,170);c.fill()},
+ telecom(c){c.strokeStyle=Q.l;c.lineWidth=16;c.beginPath();c.moveTo(-110,240);c.lineTo(0,-60);c.lineTo(110,240);c.moveTo(-70,130);c.lineTo(70,130);c.stroke();c.fillStyle=Q.b;c.beginPath();c.arc(0,-80,30,0,7);c.fill();c.strokeStyle=Q.b;for(const r of[90,150,210]){c.beginPath();c.arc(0,-80,r,-2.4,-.74);c.stroke()}},
+ updates(c){c.strokeStyle=Q.b;c.lineWidth=28;c.beginPath();c.arc(0,0,190,.4,5.6);c.stroke();c.fillStyle=Q.b;c.beginPath();c.moveTo(200,-110);c.lineTo(110,-20);c.lineTo(230,10);c.fill();c.strokeStyle='#e6edf9';c.lineWidth=26;c.beginPath();c.moveTo(0,-90);c.lineTo(0,70);c.moveTo(-60,15);c.lineTo(0,80);c.lineTo(60,15);c.stroke()},
+ policy(c){c.fillStyle=Q.a;c.beginPath();c.moveTo(0,-240);c.lineTo(190,-170);c.quadraticCurveTo(190,140,0,250);c.quadraticCurveTo(-190,140,-190,-170);c.closePath();c.fill();c.strokeStyle=Q.b;c.lineWidth=26;c.beginPath();c.moveTo(-80,0);c.lineTo(-15,70);c.lineTo(100,-70);c.stroke()},
+ gadgets(c){c.fillStyle=Q.a;rr(c,-70,-260,140,520,30);c.fill();rr(c,-150,-150,300,300,70);c.fillStyle='#0d1b3a';c.fill();c.lineWidth=12;c.strokeStyle=Q.l;c.stroke();c.strokeStyle=Q.b;c.lineWidth=14;c.beginPath();c.arc(0,0,95,-1.57,2.6);c.stroke();c.fillStyle='#e6edf9';c.font='700 64px "Space Grotesk",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('10:09',0,4)}
+};
+const PAL={mobiles:{a:'#2563eb',b:'#38bdf8',l:'#bfdbfe',d:'#0b1f4d'},ai:{a:'#7c3aed',b:'#c084fc',l:'#e9d5ff',d:'#1e0b45'},laptops:{a:'#0891b2',b:'#22d3ee',l:'#cffafe',d:'#062a35'},robots:{a:'#0d9488',b:'#2dd4bf',l:'#ccfbf1',d:'#06302c'},bikes:{a:'#ea580c',b:'#fb923c',l:'#ffedd5',d:'#3a1405'},cars:{a:'#dc2626',b:'#f87171',l:'#fee2e2',d:'#3a0a0a'},updates:{a:'#d97706',b:'#fbbf24',l:'#fef3c7',d:'#3a2304'},telecom:{a:'#16a34a',b:'#4ade80',l:'#dcfce7',d:'#062e15'},space:{a:'#4f46e5',b:'#818cf8',l:'#e0e7ff',d:'#110f3f'},policy:{a:'#475569',b:'#94a3b8',l:'#e2e8f0',d:'#141b27'},gadgets:{a:'#db2777',b:'#f472b6',l:'#fce7f3',d:'#3a0a22'}};
+let Q=PAL.mobiles;
+const catOf=(o,kind)=>kind==='phone'?'mobiles':(PAL[o.cat]?o.cat:'gadgets');
+const ROT=['mobiles','ai','bikes','cars','telecom','gadgets','robots','updates','space','laptops'];
+const ident=o=>String(o&&(o.id||o.name||o.title)||'x');
+const hashS=s=>{let x=7;for(const ch of s)x=(x*31+ch.charCodeAt(0))>>>0;return x};
+const palOf=(o,kind)=>{const ov=(S.themes||{})[ident(o)];if(ov&&PAL[ov])return ov;if(kind!=='phone'&&o.cat&&o.cat!=='mobiles'&&PAL[o.cat])return o.cat;return ROT[hashS(ident(o))%ROT.length]};
+const bg=(c,cat)=>{Q=PAL[cat]||PAL.mobiles;const g=c.createLinearGradient(0,0,1920,1080);g.addColorStop(0,'#05070d');g.addColorStop(.55,Q.d);g.addColorStop(1,Q.a);c.fillStyle=g;c.fillRect(0,0,1920,1080);
+  c.strokeStyle='rgba(255,255,255,.05)';c.lineWidth=2;for(let x=0;x<=1920;x+=80){c.beginPath();c.moveTo(x,0);c.lineTo(x,1080);c.stroke()}for(let y=0;y<=1080;y+=80){c.beginPath();c.moveTo(0,y);c.lineTo(1920,y);c.stroke()}
+  const cols=['#2563eb','#7c3aed','#db2777','#ea580c','#d97706','#16a34a','#0891b2'];cols.forEach((k,i)=>{c.fillStyle=k;c.fillRect(i*1920/7,0,1920/7+1,12)})};
+const glow=(c,x,y,r)=>{const rg=c.createRadialGradient(x,y,30,x,y,r);rg.addColorStop(0,Q.b+'66');rg.addColorStop(1,Q.b+'00');c.fillStyle=rg;c.fillRect(x-r,y-r,2*r,2*r)};
+const brand=(c,pill)=>{c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=Q.l;c.font='700 34px "Space Grotesk",sans-serif';c.fillText('UMA TELUGU TECH',96,118);
+  c.font='600 30px Inter,sans-serif';const pw=c.measureText(pill).width+48;rr(c,96,150,pw,56,28);c.fillStyle=Q.a;c.fill();c.fillStyle='#fff';c.fillText(pill,120,188)};
+const foot=(c,t)=>{c.fillStyle='rgba(255,255,255,.14)';c.fillRect(96,960,1728,2);c.fillStyle='rgba(255,255,255,.62)';c.font='500 28px Inter,sans-serif';c.fillText(t,96,1010)};
+const cover=(c,img,x,y,w,h,r)=>{c.save();c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=60;c.shadowOffsetY=30;rr(c,x,y,w,h,r);c.fillStyle='#fff';c.fill();c.restore();c.save();rr(c,x,y,w,h,r);c.clip();const sc=Math.max(w/img.naturalWidth,h/img.naturalHeight),iw=img.naturalWidth*sc,ih=img.naturalHeight*sc;c.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);c.restore();c.lineWidth=6;c.strokeStyle='rgba(255,255,255,.35)';rr(c,x,y,w,h,r);c.stroke()};
+const art=(c,W,H,o,kind,img)=>{
+  const s=W/1920;c.setTransform(s,0,0,s,0,0);const cat=catOf(o,kind);bg(c,palOf(o,kind));glow(c,1480,520,520);
+  if(img)cover(c,img,1160,190,680,760,36);else{c.save();c.translate(1480,520);c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=60;c.shadowOffsetY=30;(ICON[cat]||ICON.gadgets)(c);c.restore()}
+  brand(c,kind==='phone'?(o.group||o.tag||'Mobiles'):(CATS[o.cat]||o.cat||'Tech'));
+  if((o.star||0)>=3){c.font='700 30px "Noto Sans Telugu",Inter,sans-serif';const t='ముఖ్యమైన వార్త · BIG NEWS',tw=c.measureText(t).width+52;rr(c,1824-tw,96,tw,62,31);c.fillStyle='#e11d48';c.fill();c.fillStyle='#fff';c.fillText(t,1850-tw,138)}
+  let y=300;
+  if(kind==='phone'){
+    c.fillStyle='#fff';c.font='700 92px "Space Grotesk",sans-serif';for(const l of wrap(c,o.name,1000,2)){c.fillText(l,96,y);y+=100}
+    if(o.price){c.fillStyle=Q.b;c.font='700 84px "Space Grotesk",sans-serif';c.fillText(o.price,96,y+20);y+=110}
+    const rows=[['Chip',o.chip],['Display',o.display],['Camera',o.cam],['Battery',o.batt],['Specs',o.specs]].filter(r=>r[1]);
+    for(const [a,b] of rows.slice(0,4)){c.fillStyle=Q.l;c.globalAlpha=.75;c.font='600 30px Inter,sans-serif';c.fillText(a.toUpperCase(),96,y+40);c.globalAlpha=1;c.fillStyle='#fff';c.font='600 40px Inter,sans-serif';c.fillText(wrap(c,b,760,1)[0]||'',300,y+42);y+=78}
+  } else {
+    c.fillStyle='#fff';c.font='700 78px "Anek Telugu","Noto Sans Telugu",sans-serif';for(const l of wrap(c,o.te||o.title,1040,3)){c.fillText(l,96,y);y+=96}
+    if(o.te){c.fillStyle=Q.l;c.font='500 40px "Space Grotesk",sans-serif';for(const l of wrap(c,o.title,1040,2)){c.fillText(l,96,y+6);y+=52}}
+    if(o.price){c.fillStyle=Q.b;c.font='700 72px "Space Grotesk",sans-serif';c.fillText(wrap(c,o.price,1040,1)[0],96,y+70);y+=100}
+    c.font='500 32px Inter,"Noto Sans Telugu",sans-serif';
+    for(const p of (o.points||[]).slice(0,y>780?1:2)){const l=wrap(c,p,1000,1)[0];c.fillStyle=Q.b;c.fillRect(96,y+34,14,14);c.fillStyle='#fff';c.fillText(l,128,y+50);y+=58}
+  }
+};
+/* ---- per-specification images ---- */
+const SPECT={display:['Display','డిస్‌ప్లే'],chip:['Processor','ప్రాసెసర్'],camera:['Camera','కెమెరా'],battery:['Battery','బ్యాటరీ'],price:['Price','ధర'],date:['Launch & sale','లాంచ్ తేదీ'],engine:['Engine','ఇంజిన్'],storage:['RAM & storage','ర్యామ్ & స్టోరేజ్'],info:['Key fact','ముఖ్య సమాచారం']};
+const classify=t=>{const s=t.toLowerCase();if(/₹|price|lakh|crore|\$\d/.test(s))return'price';if(/mah|battery|charging|\dw\b/.test(s))return'battery';if(/\d\s?mp\b|camera|lens|telephoto|selfie|zeiss/.test(s))return'camera';if(/amoled|lcd|oled|\d+\s?hz|display|inch|"/.test(s))return'display';if(/snapdragon|dimensity|exynos|helio|unisoc|tensor|a1\d|processor|chip|gpu/.test(s))return'chip';if(/\d+\s?cc|engine|ps\b|nm\b|torque|bhp/.test(s))return'engine';if(/gb|tb|ram|storage|ufs/.test(s))return'storage';if(/launch|sale|date|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|booking/.test(s))return'date';return'info'};
+const specsOf=(k,o)=>{if(!o)return[];const out=[];
+  if(kindOf(k)==='phone'){[['chip',o.chip],['display',o.display],['camera',o.cam],['battery',o.batt],['price',o.price],['info',o.specs]].forEach(([t,v])=>{if(v&&v!=='Check price')out.push({t,v})})}
+  else{if(o.price)out.push({t:'price',v:o.price});(o.points||[]).forEach(p=>{const m=String(p).match(/^([^:]{2,24}):\s*(.+)$/);if(m){const lt=classify(m[1]),known=/display|screen|processor|chip|soc|camera|battery|charging|price|launch|sale|date|engine|power|ram|storage|booking/i.test(m[1]);out.push(known?{t:lt,v:m[2]}:{t:'info',v:m[2],lab:m[1]})}else out.push({t:classify(p),v:p})})}
+  return out.filter(x=>x.t!=='date').slice(0,8)};
+const SICON={
+ display(c){rr(c,-150,-250,300,500,40);c.fillStyle='#0b1020';c.fill();c.lineWidth=12;c.strokeStyle=Q.l;c.stroke();rr(c,-126,-222,252,444,24);const g=c.createLinearGradient(0,-222,0,222);g.addColorStop(0,Q.a);g.addColorStop(1,Q.b);c.fillStyle=g;c.fill();c.fillStyle='#fff';c.font='700 70px "Space Grotesk",sans-serif';c.textAlign='center';c.fillText('HD',0,25)},
+ chip(c){Q=Q;c.strokeStyle=Q.l;c.lineWidth=12;for(let i=-2;i<=2;i++){const p=i*55;c.beginPath();c.moveTo(p,-230);c.lineTo(p,-160);c.moveTo(p,160);c.lineTo(p,230);c.moveTo(-230,p);c.lineTo(-160,p);c.moveTo(160,p);c.lineTo(230,p);c.stroke()}rr(c,-165,-165,330,330,40);const g=c.createLinearGradient(-165,-165,165,165);g.addColorStop(0,Q.a);g.addColorStop(1,Q.b);c.fillStyle=g;c.fill();c.fillStyle='#fff';c.font='700 110px "Space Grotesk",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('CPU',0,8)},
+ camera(c){rr(c,-240,-150,480,320,50);c.fillStyle='#0b1020';c.fill();c.lineWidth=12;c.strokeStyle=Q.l;c.stroke();rr(c,-120,-200,140,60,18);c.fillStyle=Q.a;c.fill();for(const [r,f] of[[125,Q.a],[95,'#05070d'],[60,Q.b],[22,'#fff']]){c.fillStyle=f;c.beginPath();c.arc(0,10,r,0,7);c.fill()}c.fillStyle=Q.b;c.beginPath();c.arc(170,-90,18,0,7);c.fill()},
+ battery(c){rr(c,-140,-230,280,470,40);c.lineWidth=18;c.strokeStyle=Q.l;c.stroke();rr(c,-50,-270,100,40,12);c.fillStyle=Q.l;c.fill();const g=c.createLinearGradient(0,210,0,-200);g.addColorStop(0,Q.a);g.addColorStop(1,Q.b);c.fillStyle=g;rr(c,-110,-120,220,330,24);c.fill();c.fillStyle='#fff';c.beginPath();c.moveTo(20,-80);c.lineTo(-50,50);c.lineTo(5,50);c.lineTo(-20,170);c.lineTo(60,20);c.lineTo(5,20);c.closePath();c.fill()},
+ price(c){c.fillStyle=Q.a;c.beginPath();c.arc(0,0,230,0,7);c.fill();c.lineWidth=16;c.strokeStyle=Q.l;c.beginPath();c.arc(0,0,190,0,7);c.stroke();c.fillStyle='#fff';c.font='700 260px "Space Grotesk",Inter,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('₹',0,15)},
+ date(c){rr(c,-220,-190,440,400,40);c.fillStyle='#f8fafc';c.fill();rr(c,-220,-190,440,110,40);c.fillStyle=Q.a;c.fill();c.fillRect(-220,-110,440,30);c.fillStyle=Q.l;for(const x of[-110,110]){rr(c,x-16,-230,32,90,14);c.fill()}c.fillStyle=Q.a;for(let r=0;r<3;r++)for(let q=0;q<4;q++){rr(c,-170+q*90,-40+r*80,60,50,10);c.fill()}},
+ engine(c){c.fillStyle=Q.a;c.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,r=i%2?190:240;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.fill();c.fillStyle='#05070d';c.beginPath();c.arc(0,0,110,0,7);c.fill();c.fillStyle=Q.b;c.beginPath();c.arc(0,0,55,0,7);c.fill()},
+ storage(c){for(let i=0;i<3;i++){rr(c,-220,-200+i*140,440,110,24);c.fillStyle=i===1?Q.a:'#0b1020';c.fill();c.lineWidth=10;c.strokeStyle=Q.l;c.stroke();c.fillStyle=Q.b;c.beginPath();c.arc(150,-145+i*140,16,0,7);c.fill()}},
+ info(c){c.fillStyle=Q.a;c.beginPath();c.arc(0,0,230,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(0,-110,30,0,7);c.fill();rr(c,-28,-50,56,190,20);c.fill()}
+};
+const specArt=(c,W,H,o,kind,sp,idx,total,img)=>{
+  const s=W/1920;c.setTransform(s,0,0,s,0,0);const cat=catOf(o,kind);bg(c,palOf(o,kind));glow(c,470,560,480);
+  if(img){c.save();c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=60;c.shadowOffsetY=26;c.beginPath();c.arc(470,560,262,0,7);c.fillStyle=Q.b;c.fill();c.restore();
+    c.save();c.beginPath();c.arc(470,560,248,0,7);c.clip();const sc=Math.max(496/img.naturalWidth,496/img.naturalHeight);c.drawImage(img,470-img.naturalWidth*sc/2,560-img.naturalHeight*sc/2,img.naturalWidth*sc,img.naturalHeight*sc);c.restore();
+    c.save();c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=30;c.beginPath();c.arc(680,770,92,0,7);c.fillStyle='#0b1020';c.fill();c.restore();c.lineWidth=8;c.strokeStyle=Q.b;c.beginPath();c.arc(680,770,92,0,7);c.stroke();
+    c.save();c.translate(680,770);c.scale(.27,.27);(SICON[sp.t]||SICON.info)(c);c.restore()}
+  else{c.save();c.translate(470,580);c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=60;c.shadowOffsetY=30;(SICON[sp.t]||SICON.info)(c);c.restore()}
+  c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=Q.l;c.font='700 34px "Space Grotesk",sans-serif';c.fillText('UMA TELUGU TECH',96,118);
+  c.textAlign='right';c.font='600 30px Inter,sans-serif';c.fillStyle='rgba(255,255,255,.7)';c.fillText((idx+1)+' / '+total,1824,118);c.textAlign='left';
+  const X=900,MW=920;let y=260;
+  c.fillStyle='#fff';c.font='700 52px "Space Grotesk",sans-serif';for(const l of wrap(c,o.name||o.title,MW,2)){c.fillText(l,X,y);y+=62}
+  y+=40;const [en,te]=SPECT[sp.t]||SPECT.info;const lab=(sp.lab&&sp.t==='info')?sp.lab:en;
+  c.font='600 34px Inter,sans-serif';const pw=c.measureText(lab.toUpperCase()).width+48;rr(c,X,y-42,pw,58,29);c.fillStyle=Q.a;c.fill();c.fillStyle='#fff';c.fillText(lab.toUpperCase(),X+24,y);
+  c.fillStyle=Q.l;c.font='600 40px "Noto Sans Telugu",sans-serif';c.fillText(sp.t==='info'&&sp.lab?'':te,X+pw+24,y);y+=50;
+  const big=String(sp.v);let fs=big.length<22?110:big.length<44?84:62;c.fillStyle=sp.t==='price'?Q.b:'#fff';c.font=`700 ${fs}px "Space Grotesk",Inter,sans-serif`;
+  for(const l of wrap(c,big,MW,4)){y+=fs;c.fillText(l,X,y);y+=fs*.18}
+};
+let fontsOk=null;
+const fonts=()=>fontsOk||(fontsOk=Promise.all(['700 78px "Anek Telugu"','700 40px "Space Grotesk"','500 40px "Space Grotesk"','600 30px Inter','700 30px "Noto Sans Telugu"','600 40px "Noto Sans Telugu"'].map(f=>document.fonts.load(f,'తెలుగు Tech').catch(()=>{}))).then(()=>document.fonts.ready));
+const IMG={};
+const loadImg=u=>IMG[u]||(IMG[u]=new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=u}));
+const slotsOf=k=>(S.photos[skey(k)]||{}).slots||{};
+const imgFor=(k,slot)=>{const ps=photosOf(k),sl=slot&&slotsOf(k)[slot];if(sl==='none')return Promise.resolve(null);const p=(sl&&ps.find(x=>x.id===sl))||ps[0];const u=p&&String(p.url||'');return u&&(u.startsWith('/_blob/')||u.startsWith('https://'))?loadImg(u):Promise.resolve(null)};
+const drawThumbs=async()=>{await fonts();
+  document.querySelectorAll('canvas[data-art]').forEach(async cv=>{const k=cv.dataset.art,o=lookup(k);if(!o)return;const im=await imgFor(k,'main');art(cv.getContext('2d'),cv.width,cv.height,o,kindOf(k),im)});
+  document.querySelectorAll('canvas[data-spec]').forEach(async cv=>{const [k,i]=cv.dataset.spec.split('|#');const o=lookup(k),sp=specsOf(k,o);if(!o||!sp[+i])return;const im=await imgFor(k,'s'+i);specArt(cv.getContext('2d'),cv.width,cv.height,o,kindOf(k),sp[+i],+i,sp.length,im)})};
+const fname=(k,o)=>((o.name||o.title||'card').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'card');
+const toBlob=cv=>new Promise(r=>cv.toBlob(r,'image/png'));
+const cardBlob=async k=>{await fonts();const o=lookup(k);if(!o)return null;const im=await imgFor(k,'main');const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;art(cv.getContext('2d'),1920,1080,o,kindOf(k),im);return toBlob(cv)};
+const specBlob=async(k,i)=>{await fonts();const o=lookup(k),sp=specsOf(k,o);if(!o||!sp[i])return null;const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;specArt(cv.getContext('2d'),1920,1080,o,kindOf(k),sp[i],i,sp.length,await imgFor(k,'s'+i));return toBlob(cv)};
+const specStrip=k=>{const o=lookup(k),sp=specsOf(k,o);return sp.length?`<div class="specs">${sp.map((x,i)=>`<button class="spb" data-pv="${esc(k)}|#${i+1}" title="${esc('Preview '+(SPECT[x.t]||SPECT.info)[0]+' image')}"><canvas width="320" height="180" data-spec="${esc(k)}|#${i}"></canvas><span>${esc((SPECT[x.t]||SPECT.info)[0])}</span></button>`).join('')}</div>`:''};
+const saveFile=async(filename,data)=>{if(!S.dl){flash('Downloads are not available in this view.');return}try{await S.dl.save({filename,data})}catch(e){if(e&&e.code!=='declined')flash('Download failed: '+(e.message||e.code))}};
+const flash=m=>{const n=$('#flash');n.textContent=m;n.hidden=false;clearTimeout(flash.t);flash.t=setTimeout(()=>n.hidden=true,4000)};
+const addItemToZip=async(z,k,base)=>{const o=lookup(k);if(!o)return;const b=await cardBlob(k);if(b)z.file(base+'-00-main.png',b);
+  const sp=specsOf(k,o);for(let i=0;i<sp.length;i++){const sb=await specBlob(k,i);if(sb)z.file(base+'-'+String(i+1).padStart(2,'0')+'-'+(SPECT[sp[i].t]||SPECT.info)[0].replace(/[^A-Za-z]+/g,'-').toLowerCase()+'.png',sb)}
+  let j=0;for(const p of photosOf(k)){j++;try{const r=await fetch(p.url);if(r.ok){const bl=await r.blob();const ext=(bl.type.split('/')[1]||'jpg').replace('jpeg','jpg').replace(/[^a-z0-9]/g,'');z.file(base+'-photo'+j+'.'+ext,bl)}}catch{}}};
+const gal=k=>{const o=lookup(k),sp=specsOf(k,o);return [{t:'main'},...sp.map((x,i)=>({t:'spec',i,x})),...photosOf(k).map(p=>({t:'photo',p}))]};
+const specLabel=x=>(x.t==='info'&&x.lab?x.lab:(SPECT[x.t]||SPECT.info)[0]);
+const entryLabel=e=>e.t==='main'?'Main card':e.t==='spec'?specLabel(e.x):'Your photo';
+const entryBlob=async(k,e)=>e.t==='main'?cardBlob(k):e.t==='spec'?specBlob(k,e.i):(await fetch(e.p.url)).blob();
+const entryName=(k,e)=>{const b=fname(k,lookup(k)||{});return e.t==='main'?b+'.png':e.t==='spec'?b+'-'+specLabel(e.x).replace(/[^A-Za-z0-9]+/g,'-').toLowerCase()+'.png':(e.p.name||b+'-photo.jpg')};
+let PV=null;
+const pvColours=k=>{const o=lookup(k),cur=palOf(o,kindOf(k));$('#pvCol').innerHTML=Object.entries(PAL).map(([n,p])=>`<button class="pvsw" data-pvcol="${n}" aria-pressed="${n===cur}" title="${n}" style="background:linear-gradient(135deg,${p.d},${p.a},${p.b})"></button>`).join('')};
+const openPV=async(k,i)=>{const g=gal(k);pvColours(k);if(!g.length)return;i=((i%g.length)+g.length)%g.length;const my={k,i,g,blob:null};PV=my;
+  $('#pv').hidden=false;document.body.style.overflow='hidden';const o=lookup(k)||{},e=g[i];$('#pvT').textContent=`${o.name||o.title||''} — ${entryLabel(e)} · ${i+1} / ${g.length}`;
+  const cv=$('#pvCv'),img=$('#pvImg');$('#pvLoad').textContent='Loading…';$('#pvLoad').hidden=false;$('#pvX').focus();
+  if(e.t==='photo'){$('#pvPh').hidden=true;cv.hidden=true;img.hidden=false;img.style.opacity=.25;let b=null;try{b=await (await fetch(e.p.url)).blob()}catch{}if(PV!==my)return;my.blob=b;if(img.dataset.u)URL.revokeObjectURL(img.dataset.u);if(b){const u=URL.createObjectURL(b);img.src=u;img.dataset.u=u;img.style.opacity=1;$('#pvLoad').hidden=true}else $('#pvLoad').textContent='Could not load this photo.';return}
+  img.hidden=true;cv.hidden=false;$('#pvPh').hidden=!S.assets;await fonts();const im=await imgFor(k,e.t==='main'?'main':'s'+e.i);if(PV!==my)return;
+  const c=cv.getContext('2d');if(e.t==='main')art(c,1920,1080,o,kindOf(k),im);else{const sp=specsOf(k,o);specArt(c,1920,1080,o,kindOf(k),sp[e.i],e.i,sp.length,im)}
+  $('#pvLoad').hidden=true};
+const closePV=()=>{PV=null;$('#pv').hidden=true;document.body.style.overflow='';$('#pvLoad').textContent='Loading…'};
+document.addEventListener('keydown',e=>{if(DTLK&&e.key==='Escape'){closeDtl();return}if(!PV)return;if(e.key==='Escape')closePV();else if(e.key==='ArrowRight')openPV(PV.k,PV.i+1);else if(e.key==='ArrowLeft')openPV(PV.k,PV.i-1)});
+$('#pv').addEventListener('click',e=>{if(e.target.id==='pv')closePV()});
+const zipItem=async k=>{if(!window.JSZip){flash('ZIP tool did not load.');return}const o=lookup(k);if(!o)return;flash('Preparing images…');const z=new JSZip();await addItemToZip(z,k,fname(k,o));await saveFile(fname(k,o)+'-images.zip',await z.generateAsync({type:'blob'}))};
+
+const brollKeys=src=>{
+  if(src==='today'||src==='yesterday'){const d=S.days[src==='today'?0:1];return d?(d.items||[]).map(i=>'n:'+d.date+':'+i.id):[]}
+  const P=S.phones||{};if(src==='recent')return (P.recent||[]).map(p=>'p:recent:'+p.name);
+  if(src==='upcoming')return (P.upcoming||[]).map(u=>'u:'+u.name);
+  const g=[...(P.brackets||[]),...(P.best||[])].find(b=>b.id===src);return g?(g.items||[]).map(p=>'p:'+g.id+':'+p.name):[]};
+const brollView=()=>{
+  const P=S.phones||{},src=S.bsrc||'today',keys=brollKeys(src);
+  const opt=[['today','Today\'s news'],['yesterday','Yesterday\'s news'],['recent','Recent phone launches'],['upcoming','Upcoming launches'],...[...(P.brackets||[]),...(P.best||[])].map(b=>[b.id,b.label])];
+  const nPh=keys.reduce((n,k)=>n+photosOf(k).length,0),nSp=keys.reduce((n,k)=>n+specsOf(k,lookup(k)).length,0);
+  return `<div class="sec-h"><h2>B-roll photos · బి-రోల్ ఫోటోలు</h2><span class="sub">Full-HD 1920×1080: one main card + one image per specification, plus your photos</span></div>
+  <div class="tools"><label>Set <select id="bsrc">${opt.map(([v,l])=>`<option value="${esc(v)}" ${v===src?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
+  <button class="b" id="zipAll" ${keys.length?'':'disabled'}>Download all as ZIP (${keys.length+nSp} images${nPh?' + '+nPh+' photos':''})</button><span class="note" id="zipNote"></span></div>
+  ${keys.length?`<div class="grid">${keys.map(k=>{const o=lookup(k)||{};const cat=catOf(o,kindOf(k));return `<article class="card" style="--c:${(PAL[cat]||PAL.mobiles).a}"><button class="phb thumbb" data-pv="${esc(k)}|#0" title="Preview"><canvas class="thumb" width="640" height="360" data-art="${esc(k)}" role="img" aria-label="${esc('B-roll card: '+(o.title||o.name||''))}"></canvas></button><b>${esc(o.title||o.name||'')}</b>${specStrip(k)}${photoStrip(k)}${dropZone(k,o)}<div class="row" style="padding-top:0"><button class="mini" data-aiimg="${esc(k)}">✨ Generate AI image</button></div><div class="row"><button class="mini" data-pv="${esc(k)}|#0">Preview images</button><button class="mini" data-zipk="${esc(k)}">All images (ZIP)</button>${S.assets?`<label class="mini">Add photos<input type="file" accept="image/*" multiple data-up="${esc(k)}"></label>`:''}</div></article>`}).join('')}</div>`:'<div class="empty">Nothing in this set yet.</div>'}
+  <p class="note">Images update by themselves whenever the hourly research updates the details. They are made by the app, so you can use them freely. For real product photos, use the brand's official press images or your own shots and upload them here.</p>`};
+const zipAll=async()=>{
+  if(!window.JSZip){flash('ZIP tool did not load — download cards one by one.');return}
+  const keys=brollKeys(S.bsrc||'today'),z=new JSZip(),note=$('#zipNote');let i=0;
+  for(const k of keys){i++;note.textContent=`Preparing ${i}/${keys.length}…`;const o=lookup(k);if(!o)continue;const base=String(i).padStart(2,'0')+'-'+fname(k,o);await addItemToZip(z.folder(base),k,base)}
+  note.textContent='Zipping…';const blob=await z.generateAsync({type:'blob'});note.textContent='';
+  await saveFile('uma-broll-'+(S.bsrc||'today')+'-'+(S.days[0]?.date||'')+'.zip',blob)};
+const photoSet=(k,items,slots)=>S.db.doc('photos/'+skey(k)).set({key:k,items,slots:slots||slotsOf(k)});
+const upload=async(k,files,slot)=>{
+  if(!S.assets||!S.db||!files.length)return;const added=[];
+  for(const f of files){flash('Uploading '+f.name+'…');try{const a=await S.assets.upload(f);added.push({id:a.id,url:a.url||('/_blob/'+a.id),name:f.name})}catch(e){flash('Upload failed: '+(e.message||e.code))}}
+  if(!added.length)return;
+  try{const sl={...slotsOf(k)};if(slot)sl[slot]=added[0].id;await photoSet(k,[...photosOf(k),...added],sl);flash(added.length+' photo(s) added.');if(slot&&PV&&PV.k===k)setTimeout(()=>openPV(k,PV.i),400)}catch(e){flash('Could not save photo list: '+(e.message||e.code))}};
+
+const ACC=[['multi','linear-gradient(135deg,#7c3aed,#db2777,#f97316)'],['blue','linear-gradient(135deg,#1d4ed8,#0ea5e9)'],['purple','linear-gradient(135deg,#6d28d9,#c026d3)'],['green','linear-gradient(135deg,#047857,#84cc16)'],['orange','linear-gradient(135deg,#c2410c,#f59e0b)'],['red','linear-gradient(135deg,#b91c1c,#f43f5e)'],['teal','linear-gradient(135deg,#0f766e,#22d3ee)'],['gold','linear-gradient(135deg,#a16207,#eab308)'],['dark','linear-gradient(135deg,#020617,#475569)']];
+const setAccent=a=>{if(a==='multi')document.documentElement.removeAttribute('data-accent');else document.documentElement.dataset.accent=a;try{localStorage.setItem('umaAccent',a)}catch{}$('#accents').innerHTML=ACC.map(([k,g])=>`<button data-accent="${k}" aria-pressed="${k===a}" title="${k} theme" aria-label="${k} colour theme" style="background:${g}"></button>`).join('')};
+const offUrl=o=>{const u=o&&(o.photos||(S.links||{})[ident(o)]);return safeUrl(u)};
+const dropZone=(k,o)=>S.assets?`<div class="dropz" tabindex="0" role="button" data-dropk="${esc(k)}" aria-label="Paste or drop a real photo for this story">📷 <b>Add a real photo</b> — click here, then <kbd>Ctrl</kbd>+<kbd>V</kbd> to paste, or drop an image${offUrl(o)?` · <a href="${esc(offUrl(o))}" target="_blank" rel="noopener">Official photos ↗</a>`:''}</div>`:(offUrl(o)?`<a class="mini" href="${esc(offUrl(o))}" target="_blank" rel="noopener">📷 Official photos ↗</a>`:'');
+/* ---------- AI illustrations ---------- */
+const AISTY={studio:'clean studio product render: soft gradient backdrop, the product large and centred at a 3/4 angle, realistic reflections, soft floor shadow',neon:'futuristic neon showcase: dark background, glowing coloured rim lights and light streaks around the product, glossy reflective floor',lifestyle:'lifestyle scene: the product on a modern desk or in a hand-free setting with soft depth, plants or gadgets in the background, warm light',exploded:'technical exploded view: the product with labelled callout lines pointing to its key parts (screen, cameras, battery, chip) using short English labels',concept:'bold concept illustration that explains the news story visually with symbolic objects, icons and shapes'};
+const cleanSvg=t=>{const m=String(t).match(/<svg[\s\S]*<\/svg>/i);if(!m)return null;const d=new DOMParser().parseFromString(m[0],'image/svg+xml');const r=d.documentElement;if(!r||r.nodeName.toLowerCase()!=='svg'||d.querySelector('parsererror'))return null;
+  r.querySelectorAll('script,foreignObject,iframe,image,use[href^="http"],a,style').forEach(n=>{if(n.nodeName.toLowerCase()==='style'){n.textContent=n.textContent.replace(/@import[^;]*;?|url\(\s*['"]?(?!#)[^)]*\)/gi,'none')}else n.remove()});
+  r.querySelectorAll('*').forEach(n=>{for(const a of [...n.attributes]){const v=a.value||'';if(/^on/i.test(a.name)||((a.name==='href'||a.name==='xlink:href')&&!v.startsWith('#'))||/javascript:/i.test(v)||(/url\(/i.test(v)&&!/url\(\s*#/i.test(v)))n.removeAttribute(a.name)}});
+  if(!r.getAttribute('viewBox'))r.setAttribute('viewBox','0 0 1920 1080');r.setAttribute('width','1920');r.setAttribute('height','1080');r.setAttribute('xmlns','http://www.w3.org/2000/svg');return new XMLSerializer().serializeToString(r)};
+const svgToPng=svg=>new Promise((res,rej)=>{const u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=1920;c.height=1080;c.getContext('2d').drawImage(im,0,0,1920,1080);c.toBlob(b=>{URL.revokeObjectURL(u);b?res(b):rej(new Error('export'))},'image/png')}catch(e){rej(e)}};im.onerror=()=>rej(new Error('The drawing could not be rendered'));im.src=u});
+let AIGEN=null;
+const aiDlg=k=>{const o=lookup(k);if(!o)return;const kind=kindOf(k),isProd=kind==='phone'||['mobiles','laptops','bikes','cars','gadgets','robots'].includes(o.cat);AIGEN={k,busy:false,log:[]};
+  $('#dtlBox').innerHTML=`<div class="dtl-hd"><div><h2>✨ AI images · ${esc(o.name||o.title)}</h2><p class="sub">Claude draws an original illustration from the facts — not a photo of the real product, no brand logos.</p></div><button class="b alt" data-dtlx>Close</button></div>
+   <div class="dz-qrow" style="margin-top:14px"><label>Style <select id="aiSty">${Object.keys(AISTY).map(s=>`<option value="${s}" ${(!isProd&&s==='concept')||(isProd&&s==='studio')?'selected':''}>${{studio:'Studio render',neon:'Neon showcase',lifestyle:'Lifestyle scene',exploded:'Exploded spec view',concept:'Concept art (news)'}[s]}</option>`).join('')}</select></label>
+   <label>Colour mood <select id="aiMood"><option value="">Match product</option><option>blue and cyan</option><option>purple and pink</option><option>gold and black</option><option>orange and red</option><option>green and teal</option><option>black and white</option></select></label>
+   <label>How many <select id="aiN"><option>1</option><option selected>2</option><option>3</option></select></label>
+   <label>Transparent background ${'<input type="checkbox" id="aiT">'}</label></div>
+   <div class="dz-tpl" style="margin-top:12px"><button class="b" data-aigo="${esc(k)}" ${S.sample&&S.assets?'':'disabled'}>Generate</button><span class="note" id="aiMsg">${S.sample&&S.assets?'Each image takes about 20–40 seconds. They are added to this story’s photos and used in its B-roll.':'AI images need the app opened in claude.ai with editor access.'}</span></div>
+   <div class="dz-ai" id="aiOut" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))"></div>`;$('#dtl').hidden=false;document.body.style.overflow='hidden'};
+const aiGo=async(k,btn)=>{const o=lookup(k);if(!o||!S.sample||AIGEN&&AIGEN.busy)return;AIGEN.busy=true;btn.disabled=true;const sty=$('#aiSty').value,mood=$('#aiMood').value,n=+$('#aiN').value,tr=$('#aiT').checked,out=$('#aiOut'),msg=$('#aiMsg');
+  const f=factsOf(o);
+  for(let i=0;i<n;i++){msg.textContent=`Drawing image ${i+1} of ${n}…`;
+    const prompt=`Create ONE original, high-detail illustration as a single SVG for a Telugu tech YouTube channel's B-roll.
+Subject facts (JSON): ${JSON.stringify(f)}
+Style: ${AISTY[sty]}. ${mood?'Colour mood: '+mood+'.':''} Variation #${i+1}: ${['front three-quarter view','back view showing the cameras / rear design','side or dramatic low angle'][i]||'creative angle'}.
+Rules: viewBox="0 0 1920 1080". ${tr?'NO background at all (transparent) — draw only the product with its own soft shadow.':'Full-bleed background.'} Use rich gradients (linearGradient/radialGradient), highlights, reflections and shadows (feGaussianBlur filters allowed) so it looks premium and 3D. Draw a GENERIC device matching the specs (e.g. screen size, number of cameras, colours) — do NOT draw any brand logo, brand name, trademark or a copy of a real product's exact design. No text except short labels in the exploded style. No <image>, <script>, <foreignObject>, external links or fonts. Keep it under 14000 characters.
+Reply with ONLY the <svg>…</svg> code.`;
+    let svg=null;try{const r=await S.sample(prompt,{modelTier:'complex',cache:false});svg=cleanSvg(r.text)}catch(err){msg.textContent=err&&err.code==='rate_limited'?'Too many requests — wait a minute and try again.':'Image '+(i+1)+' failed — try again.';continue}
+    if(!svg){msg.textContent='Image '+(i+1)+' came out broken — try again.';continue}
+    try{const png=await svgToPng(svg);const fig=document.createElement('figure');const im=document.createElement('img');im.src=URL.createObjectURL(png);im.alt='AI image '+(i+1);im.style.cssText='width:100%;border-radius:8px;background:repeating-conic-gradient(#cbd5e1 0 25%,#f8fafc 0 50%) 0 0/16px 16px';fig.appendChild(im);out.appendChild(fig);
+      const a=await S.assets.upload(new File([png],'ai-'+(ident(o).replace(/[^A-Za-z0-9]+/g,'-')).slice(0,40)+'-'+Date.now()+'.png',{type:'image/png'}));
+      const item={id:a.id,url:a.url||('/_blob/'+a.id),name:'AI image '+(i+1)+'.png',ai:true};await photoSet(k,[...photosOf(k),item]);const cap=document.createElement('figcaption');cap.className='note';cap.textContent='Added to this story’s photos ✓';fig.appendChild(cap)}
+    catch(err){msg.textContent='Could not save image '+(i+1)+': '+((err&&err.message)||err&&err.code||'')}}
+  if(!/failed|broken|Could not|Too many/.test(msg.textContent))msg.textContent='Done. The images are in this story’s photos — tap a photo then “Use” to put it in the B-roll cards.';AIGEN.busy=false;btn.disabled=false};
+const exOf=k=>(S.explain||{})[skey(k)];
+const factsOf=o=>{const {title,te,summary,points,price,when,src,name,chip,display,cam,batt,tag,group,date,status,specs}=o;return {title,te,summary,points,price,when,src,name,chip,display,cam,batt,tag,group,date,status,specs}};
+const dtlHTML=(k,o,ex,busy)=>{const kind=kindOf(k),pk=palOf(o,kind),col=(PAL[pk]||PAL.mobiles).a,basic=specsOf(k,o);
+  return `<div class="dtl-hd" style="--c:${col}"><div><span class="tag" style="--c:${col}">${esc(kind==='phone'?(o.group||'Mobile'):(CATS[o.cat]||'Tech'))}</span><h2 style="margin-top:6px">${esc(o.name||o.title)}</h2>${o.te?`<div class="te">${esc(o.te)}</div>`:''}${o.price&&o.price!=='Check price'?`<div class="price" style="font-size:22px;margin-top:6px">${esc(o.price)}</div>`:''}${o.when||o.date?`<div class="sub">${esc(o.when||o.date)}</div>`:''}</div>
+   <div class="dz-inl" style="flex-wrap:wrap"><button class="b" data-dtlgen="${esc(k)}" ${S.sample?'':'disabled'}>${busy?'Explaining…':ex?'Re-explain with AI':'✨ Explain every spec'}</button><button class="b alt" data-dtlcopy="${esc(k)}">Copy</button><button class="b alt" data-dtladd="${esc(k)}">Add to script</button><button class="b alt" data-pv="${esc(k)}|#0">Images</button><button class="b alt" data-aiimg="${esc(k)}">✨ AI images</button>${offUrl(o)?`<a class="b alt" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(offUrl(o))}" target="_blank" rel="noopener">📷 Official photos ↗</a>`:''}<button class="b alt" data-dtlx>Close</button></div></div>
+  ${o.summary?`<p style="margin:12px 0 0;color:var(--body)">${esc(o.summary)}</p>`:''}
+  <div style="--c:${col}">${ex&&Array.isArray(ex.items)?ex.items.map(s=>`<div class="dtl-spec"><b>${esc(s.label)}</b><span class="v">${esc(s.value)}</span><span></span><span class="en">${esc(s.en)}</span><span></span><span class="tt">${esc(s.te)}</span></div>`).join('')
+   :basic.map(s=>`<div class="dtl-spec"><b>${esc(s.lab||(s.t[0].toUpperCase()+s.t.slice(1)))}</b><span class="v">${esc(s.v)}</span></div>`).join('')+`<p class="note" style="margin-top:10px">${busy?'Writing simple English + Telugu explanations…':'Press “✨ Explain every spec” for a simple English + Telugu explanation of each spec, pros & cons and a verdict.'}</p>`}</div>
+  ${ex?`<div class="dtl-two"><section><h3>👍 Pros · ప్లస్ పాయింట్స్</h3><ul>${(ex.pros||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section><section><h3>👎 Cons · మైనస్ పాయింట్స్</h3><ul>${(ex.cons||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
+   <section><h3>✅ Who should buy</h3><p style="margin:0">${esc(ex.buy||'')}</p></section><section><h3>⛔ Who should skip</h3><p style="margin:0">${esc(ex.skip||'')}</p></section></div>
+   <div class="dtl-verd" style="--c:${col}"><b>Verdict</b><p style="margin:4px 0">${esc(ex.verdict_en||'')}</p><p class="te" style="margin:0">${esc(ex.verdict_te||'')}</p></div><p class="note">Explanations are written from the facts in the app. Check prices on the day you record.</p>`:''}`};
+let DTLK=null;
+const openDtl=(k,busy)=>{const o=lookup(k);if(!o)return;DTLK=k;$('#dtlBox').innerHTML=dtlHTML(k,o,exOf(k),busy);$('#dtl').hidden=false;document.body.style.overflow='hidden'};
+const closeDtl=()=>{DTLK=null;$('#dtl').hidden=true;if(!PV)document.body.style.overflow=''};
+const dtlText=(k,o,ex)=>[o.name||o.title,o.te,o.price,'',...(ex?ex.items.map(s=>`${s.label}: ${s.value}\n  ${s.en}\n  ${s.te}`):specsOf(k,o).map(s=>`${s.lab||s.t}: ${s.v}`)),...(ex?['','Pros: '+(ex.pros||[]).join('; '),'Cons: '+(ex.cons||[]).join('; '),'Buy: '+(ex.buy||''),'Skip: '+(ex.skip||''),'Verdict: '+(ex.verdict_en||''),ex.verdict_te||'']:[])].filter(x=>x!=null).join('\n');
+const genExplain=async k=>{const o=lookup(k);if(!o||!S.sample)return;openDtl(k,true);
+  const prompt=`You explain gadgets for "Uma Telugu Tech", a Telugu YouTube channel, to ordinary Indian buyers.
+Product/story facts (JSON): ${JSON.stringify(factsOf(o))}
+Explain EVERY specification found in these facts. For each: what it is, and what it means in daily use, in simple words. Use general knowledge only to explain what a spec means (e.g. what 120Hz or 5000mAh means); never invent specs, prices, dates or test results that are not in the facts. If this is a news story rather than a product, explain each key fact instead.
+Reply with ONLY this JSON: {"items":[{"label":"Display","value":"6.8\" AMOLED 120Hz","en":"1-2 simple English sentences","te":"same explanation in Telugu script, simple spoken Telugu, tech words may stay English"}],"pros":["3-5 short points"],"cons":["2-4 short points"],"buy":"who should buy, one sentence","skip":"who should skip, one sentence","verdict_en":"2 sentences","verdict_te":"2 sentences in Telugu script"}`;
+  try{const r=await S.sample(prompt,{modelTier:'default',cache:false});const m=String(r.text).match(/\{[\s\S]*\}/);const j=m?JSON.parse(m[0]):null;if(!j||!Array.isArray(j.items))throw new Error('bad');
+    const clean={key:k,items:j.items.slice(0,14).map(s=>({label:String(s.label||'').slice(0,40),value:String(s.value||'').slice(0,160),en:String(s.en||'').slice(0,400),te:String(s.te||'').slice(0,500)})),pros:(j.pros||[]).slice(0,6).map(x=>String(x).slice(0,160)),cons:(j.cons||[]).slice(0,5).map(x=>String(x).slice(0,160)),buy:String(j.buy||'').slice(0,240),skip:String(j.skip||'').slice(0,240),verdict_en:String(j.verdict_en||'').slice(0,400),verdict_te:String(j.verdict_te||'').slice(0,500),at:new Date().toISOString(),by:'app'};
+    S.explain={...(S.explain||{}),[skey(k)]:clean};try{await S.db.doc('explain/'+skey(k)).set(clean)}catch{}if(DTLK===k)openDtl(k)}
+  catch(err){if(DTLK===k)openDtl(k);flash(err&&err.code==='rate_limited'?'Too many requests — try again in a minute.':'Could not write the explanation — try again.')}};
+const filt=items=>items.filter(it=>(S.cat==='all'||it.cat===S.cat)&&(!S.q||JSON.stringify(it).toLowerCase().includes(S.q)));
+const toolbar=items=>{const used=[...new Set(items.map(i=>i.cat))];return `<div class="tools"><button class="chip" data-cat="all" aria-pressed="${S.cat==='all'}">All</button>${used.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${S.cat===c}">${esc(CATS[c]||c)}</button>`).join('')}<input id="q" type="search" placeholder="Search stories…" value="${esc(S.q)}" aria-label="Search stories" style="flex:1 1 200px"></div>`};
+const dayView=(d,title)=>{
+  if(!d)return `<div class="empty">No rundown saved for this day yet. The daily update adds one every morning.</div>`;
+  const items=[...(d.items||[])].sort((a,b)=>(b.star||1)-(a.star||1)), f=filt(items);
+  return `<div class="sec-h"><h2>${esc(title)}</h2><span class="sub">${esc(d.label||d.date)} · ${items.length} stories · checked ${esc(d.updated||'')}</span></div>${toolbar(items)}${f.length?`<div class="grid">${f.map(i=>card(i,d.date)).join('')}</div>`:'<div class="empty">Nothing matches this filter.</div>'}`};
+
+const phoneRow=(p,g)=>{const k='p:'+g+':'+p.name,on=S.sel.has(k);return `<tr><td><b>${esc(p.name)}</b>${p.tag?`<br><span class="tag">${esc(p.tag)}</span>`:''}</td><td class="num">${esc(p.price||'Check price')}</td><td>${esc(p.chip||'')}</td><td>${esc(p.display||'')}</td><td>${esc(p.cam||'')}</td><td>${esc(p.batt||'')}</td><td><button class="mini" data-dtl="${esc(k)}">📘 Details</button><button class="mini" data-aiimg="${esc(k)}">✨ AI</button><label class="pick"><input type="checkbox" data-k="${esc(k)}" ${on?'checked':''}> Script</label></td></tr>`};
+const phoneTable=(list,g)=>`<table class="stack"><thead><tr><th>Phone</th><th style="text-align:right">Price</th><th>Chip</th><th>Display</th><th>Camera</th><th>Battery</th><th>Add</th></tr></thead><tbody>${list.map(p=>phoneRow(p,g)).join('')}</tbody></table>`;
+const groupView=(groups,title,sub)=>{
+  if(!S.phones)return `<div class="empty">Phone rankings haven't loaded yet.</div>`;
+  return `<div class="sec-h"><h2>${esc(title)}</h2><span class="sub">${esc(sub)} · updated ${esc(S.phones.updated||'')}</span></div>${(groups||[]).map(b=>`<section class="bracket"><h3>${esc(b.label)}${b.te?` · <span class="te">${esc(b.te)}</span>`:''}</h3>${b.note?`<p class="note">${esc(b.note)}</p>`:''}${phoneTable(b.items||[],b.id)}</section>`).join('')}<p class="note">${esc(S.phones.caveat||'Prices change daily with offers — check Amazon/Flipkart on recording day.')}</p>`};
+
+/* ---------- Price drops ---------- */
+const inr=n=>n==null?'—':'₹'+Number(n).toLocaleString('en-IN');
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const mon=d=>{const [y,m]=String(d||'').split('-');return m?MON[+m-1]+' '+y:String(d||'')};
+const mIdx=d=>{const [y,m]=String(d).split('-').map(Number);return y*12+m-1};
+const NOWM=(()=>{const t=new Date();return t.getFullYear()*12+t.getMonth()})();
+const todayIST=()=>new Date(Date.now()+5.5*3600e3).toISOString().slice(0,10);
+const moveOf=(D,id)=>D&&D.today&&D.today.date===todayIST()?(D.today.moves||[]).find(m=>m.id===id):null;
+const todayBox=D=>{const T=D.today&&D.today.date===todayIST()?D.today:null,mv=T?[...(T.moves||[])]:[];const dn=mv.filter(m=>m.to<m.from).sort((a,b)=>(b.from-b.to)-(a.from-a.to)),up=mv.filter(m=>m.to>m.from).sort((a,b)=>(b.to-b.from)-(a.to-a.from));
+  const row=m=>{const d=m.to-m.from,dw=d<0;return `<li class="tm ${dw?'dn':'up'}"><span class="tm-a">${dw?'↓':'↑'} ${inr(Math.abs(d))}</span><span><b>${esc(m.name)}</b> <span class="note">${esc(m.variant||'')}${m.store?' · '+esc(m.store):''}</span><br><s>${inr(m.from)}</s> → <b>${inr(m.to)}</b>${m.at?` <span class="note">· ${esc(m.at)}</span>`:''}${m.n?` <span class="note">· ${esc(m.n)}</span>`:''}</span>${m.id?`<button class="mini" data-deal="${esc(m.id)}">📈</button>`:safeUrl(m.src)?`<a href="${esc(m.src)}" target="_blank" rel="noopener">Source</a>`:''}</li>`};
+  return `<section class="tbox"><div class="tbox-h"><h3>Today's price changes · ఈరోజు ధర మార్పులు</h3><span class="note">${T?'Last checked '+esc(T.checked||D.updated||''):'Not checked yet today'} · checked every hour</span></div>
+   <div class="tcols"><div><h4 style="color:var(--price)">↓ Price drops today (${dn.length})</h4>${dn.length?`<ul>${dn.map(row).join('')}</ul>`:`<p class="note">No price drops found today so far.</p>`}</div>
+   <div><h4 style="color:var(--hot)">↑ Price hikes today (${up.length})</h4>${up.length?`<ul>${up.map(row).join('')}</ul>`:`<p class="note">No price hikes found today.</p>`}</div></div>${T&&T.note?`<p class="note" style="margin-top:8px">${esc(T.note)}</p>`:''}</section>`};
+const DS={cat:'all',store:'all',sort:'pct',card:true,q:''};
+const lLbl=it=>{const p=(it.hist||[]).find(x=>it.launch&&x.d===it.launch.d);const n=p&&p.n||'Launch';return /^launch/i.test(n)?'Launch':n};
+const dealMath=it=>{const from=NOWM-12,h=[...(it.hist||[])].sort((a,b)=>mIdx(a.d)-mIdx(b.d));let pre=null;const inY=[];for(const p of h){if(mIdx(p.d)<from)pre=p;else inY.push(p)}
+  const ser=pre?[{...pre,d:'',m:from,carry:true},...inY.map(p=>({...p,m:mIdx(p.d)}))]:inY.map(p=>({...p,m:mIdx(p.d)}));
+  const vals=ser.map(p=>p.p);const hi=Math.max(...vals,it.launch&&mIdx(it.launch.d)>=from?it.launch.p:0);const lo=Math.min(...vals,it.low?it.low.p:Infinity);const best=it.now;
+  const save=Math.max(0,hi-best),pct=hi?Math.round(save/hi*100):0,vsL=it.launch?it.launch.p-best:0,atLow=best<=lo*1.02;return {ser,hi,lo,best,save,pct,vsL,atLow}};
+const chartSvg=(it,big)=>{const m=dealMath(it),W=big?880:340,H=big?300:120,pl=big?70:8,pr=big?16:8,pt=big?16:10,pb=big?34:18;const from=NOWM-12,to=NOWM;
+  const ref=[...m.ser.map(p=>p.p),it.launch?it.launch.p:m.hi];let mx=Math.max(...ref),mn=Math.min(...ref);const pad=(mx-mn)*.15||mx*.05;mx+=pad;mn=Math.max(0,mn-pad);
+  const X=v=>pl+(v-from)/(to-from)*(W-pl-pr),Y=v=>pt+(1-(v-mn)/(mx-mn))*(H-pt-pb);
+  let d='';m.ser.forEach((p,i)=>{const x=X(Math.max(p.m,from)),y=Y(p.p);d+=i?` H${x.toFixed(1)} V${y.toFixed(1)}`:`M${x.toFixed(1)} ${y.toFixed(1)}`});if(m.ser.length)d+=` H${X(to).toFixed(1)}`;
+  const area=m.ser.length?d+` V${(H-pb).toFixed(1)} H${X(Math.max(m.ser[0].m,from)).toFixed(1)} Z`:'';
+  const lowP=m.ser.reduce((a,p)=>!a||p.p<a.p?p:a,null);
+  const grid=big?[0,1,2,3].map(i=>{const v=mn+(mx-mn)*i/3;return `<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${inr(Math.round(v/100)*100)}</text>`}).join('')+[0,3,6,9,12].map(i=>`<text x="${X(from+i)}" y="${H-10}" text-anchor="${i?i===12?'end':'middle':'start'}" font-size="12" fill="var(--mute)">${MON[(from+i)%12]} ${String(Math.floor((from+i)/12)).slice(2)}</text>`).join(''):'';
+  const lp=it.launch&&it.launch.p<=mx&&it.launch.p>=mn?`<line x1="${pl}" x2="${W-pr}" y1="${Y(it.launch.p)}" y2="${Y(it.launch.p)}" stroke="var(--mute)" stroke-dasharray="4 4" opacity=".7"/>${big?`<text x="${W-pr}" y="${Y(it.launch.p)-6}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(lLbl(it))} ${inr(it.launch.p)}</text>`:''}`:'';
+  const dots=m.ser.filter(p=>!p.carry).map(p=>`<circle cx="${X(p.m)}" cy="${Y(p.p)}" r="${big?5:3}" fill="var(--card)" stroke="var(--a1)" stroke-width="2"><title>${esc(mon(p.d)+': '+inr(p.p)+' — '+(p.n||''))}</title></circle>`).join('');
+  const low=lowP?`<circle cx="${X(Math.max(lowP.m,from))}" cy="${Y(lowP.p)}" r="${big?7:4.5}" fill="var(--price)"/>${big?`<text x="${X(Math.max(lowP.m,from))}" y="${Y(lowP.p)+22}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--price)">Lowest ${inr(lowP.p)}</text>`:''}`:'';
+  const gid='dg'+esc(it.id)+(big?'b':'');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" font-family="Inter,system-ui,sans-serif" aria-label="${esc(it.name)} price over the last 12 months, lowest ${inr(m.lo)}" style="display:block"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--a1)" stop-opacity=".28"/><stop offset="1" stop-color="var(--a1)" stop-opacity="0"/></linearGradient></defs>${grid}${lp}<path d="${area}" fill="url(#${gid})"/><path d="${d}" fill="none" stroke="var(--a1)" stroke-width="${big?3:2.2}" stroke-linejoin="round"/>${dots}${low}</svg>`};
+const storeLine=(it,big)=>{const sp=it.storePrices||{};const ks=Object.keys(sp).filter(k=>sp[k]&&sp[k].p);if(!ks.length)return '';const best=Math.min(...ks.map(k=>sp[k].p));
+  return `<div class="sline">${ks.map(k=>{const s=sp[k];return `<span class="sp ${s.p===best?'best':''}">🛒 <b>${esc({amazon:'Amazon',flipkart:'Flipkart'}[k]||k)}</b> ${inr(s.p)}${s.stock===false?' <em>out of stock</em>':''}${big&&s.offers?`<br><span class="note">${esc(s.offers)}</span>`:''}${safeUrl(s.url)?` <a href="${esc(s.url)}" target="_blank" rel="noopener">open</a>`:''}</span>`}).join('')}<span class="note">live store price · checked ${esc(it.storeAt||'')}</span></div>`};
+const dealCard=it=>{const m=dealMath(it),k='d::'+it.id,on=S.sel.has(k),mv=moveOf(S.deals,it.id);
+  return `<article class="deal"><div class="deal-top"><span class="deal-pct" style="${m.pct?'':'background:var(--mute)'}">${m.pct?'↓ '+m.pct+'%':'No drop'}</span><span class="tag">${esc(CATS[it.cat]||it.cat)}</span><span class="tag">${esc(it.store)}</span>${m.atLow?'<span class="tag" style="background:var(--price);color:#fff">Lowest in 1 year</span>':''}${mv?`<span class="tag" style="background:${mv.to<mv.from?'var(--price)':'var(--hot)'};color:#fff">${mv.to<mv.from?'↓':'↑'} ${inr(Math.abs(mv.to-mv.from))} today</span>`:''}${it.mrp?'<span class="tag" title="Discount is measured against MRP" style="background:var(--mute);color:#fff">vs MRP</span>':''}${it.fromHike?'<span class="tag" title="Price was raised in 2026" style="background:var(--te);color:#fff">From hiked price</span>':''}</div>
+   <h3>${esc(it.name)}</h3><p class="note" style="margin:2px 0 8px">${esc(it.variant||'')}</p>
+   <div class="note" style="margin-top:4px;font-weight:600">Price now${S.deals.checked||S.deals.updated?' · checked '+esc(S.deals.checked||S.deals.updated):''}</div><div class="deal-p"><b>${inr(it.now)}</b>${m.save?`<s>${inr(m.hi)}</s><span>Save ${inr(m.save)}</span>`:`<span class="note">1-yr high ${inr(m.hi)}</span>`}</div>
+   <p class="note" style="margin:4px 0">${esc(it.nowNote||'')}</p>${storeLine(it)}
+   <button class="deal-ch" data-deal="${esc(it.id)}" aria-label="Open price history for ${esc(it.name)}">${chartSvg(it)}</button>
+   <p class="note" style="margin:6px 0 4px">${esc(lLbl(it))} ${inr(it.launch&&it.launch.p)} · ${esc(mon(it.launch&&it.launch.d))}${m.vsL?` · ${m.vsL>0?inr(m.vsL)+' below':inr(-m.vsL)+' above'} that`:''}<br>Lowest: <b style="color:var(--price)">${inr(m.lo)}</b> ${it.low?'· '+esc(mon(it.low.d)):''}</p>
+   ${DS.card&&(it.cards||[]).length?`<ul class="deal-cards">${it.cards.map(c=>`<li>💳 <b>${esc(c.bank)}</b> — ${esc(c.off)}</li>`).join('')}</ul>`:''}
+   <div class="row" style="padding-top:8px"><button class="mini" data-deal="${esc(it.id)}">📈 History</button><button class="mini" data-dealimg="${esc(it.id)}">⬇ Graph image</button><label class="pick"><input type="checkbox" data-k="${esc(k)}" ${on?'checked':''}> Script</label>${safeUrl(it.src)?`<a href="${esc(it.src)}" target="_blank" rel="noopener">Source</a>`:''}</div></article>`};
+const dealsView=()=>{const D=S.deals;if(!D)return `<div class="empty">Price drops haven't loaded yet. They update every hour.</div>`;
+  let L=(D.items||[]).map(it=>({it,m:dealMath(it)}));const stores=[...new Set(L.map(x=>x.it.store))].sort(),cats=[...new Set(L.map(x=>x.it.cat))];
+  L=L.filter(({it})=>(DS.cat==='all'||it.cat===DS.cat)&&(DS.store==='all'||it.store===DS.store)&&(!DS.q||(it.name+' '+it.store).toLowerCase().includes(DS.q.toLowerCase())));
+  const S2={pct:(a,b)=>b.m.pct-a.m.pct,save:(a,b)=>b.m.save-a.m.save,low:(a,b)=>a.it.now-b.it.now,high:(a,b)=>b.it.now-a.it.now,atlow:(a,b)=>(a.it.now/a.m.lo)-(b.it.now/b.m.lo)};L.sort(S2[DS.sort]||S2.pct);
+  const top=[...L].filter(x=>!x.it.mrp).sort(S2.pct).slice(0,3);
+  return `<div class="sec-h"><h2>Price drops · ధర తగ్గింపు</h2><span class="sub">Price now + last 12 months, from Amazon, Flipkart, brand stores and more · updated ${esc(D.updated||'')}</span></div>
+  ${todayBox(D)}
+  ${D.context?`<div class="deal-ctx">⚠️ ${esc(D.context)} ${safeUrl(D.contextSrc)?`<a href="${esc(D.contextSrc)}" target="_blank" rel="noopener">Techarc report</a>`:''}</div>`:''}
+  <div class="deal-hero">${top.map(({it,m},i)=>`<button data-deal="${esc(it.id)}"><span>#${i+1} biggest drop</span><b>${esc(it.name)}</b><em>↓ ${m.pct}% · ${inr(it.now)}</em></button>`).join('')}</div>
+  <div class="tools"><input id="dQ" placeholder="Search product…" value="${esc(DS.q)}" style="flex:1 1 200px">
+   <select id="dSort" aria-label="Sort"><option value="pct">Biggest drop % first</option><option value="save">Biggest ₹ saving first</option><option value="low">Lowest price first</option><option value="high">Highest price first</option><option value="atlow">Closest to 1-year low</option></select>
+   <select id="dCat" aria-label="Category"><option value="all">All categories</option>${cats.map(c=>`<option value="${esc(c)}">${esc(CATS[c]||c)}</option>`).join('')}</select>
+   <select id="dStore" aria-label="Store"><option value="all">All stores</option>${stores.map(s=>`<option>${esc(s)}</option>`).join('')}</select>
+   <label class="pick"><input type="checkbox" id="dCard" ${DS.card?'checked':''}> Show card offers</label></div>
+  <div class="deal-grid">${L.map(x=>dealCard(x.it)).join('')||'<div class="empty">No products match.</div>'}</div>
+  <p class="note">${esc(D.dateNote||'')} Prices with 💳 need that bank card; exchange offers are not included.</p>`
+  .replace(`value="${DS.sort}"`,`value="${DS.sort}" selected`).replace(`<option value="${esc(DS.cat)}">`,`<option value="${esc(DS.cat)}" selected>`).replace(`<option>${esc(DS.store)}</option>`,`<option selected>${esc(DS.store)}</option>`)};
+const dealDlg=id=>{const it=((S.deals&&S.deals.items)||[]).find(x=>x.id===id);if(!it)return;const m=dealMath(it),k='d::'+it.id;
+  $('#dtlBox').innerHTML=`<div class="dtl-hd"><div><h2>${esc(it.name)}</h2><p class="sub">${esc(it.variant||'')} · ${esc(it.store)} · price over the last 12 months</p></div><button class="b alt" data-dtlx>Close</button></div>
+  <div class="deal-p" style="margin:14px 0 4px"><b>${inr(it.now)}</b><s>${inr(m.hi)}</s>${m.save?`<span>↓ ${m.pct}% · save ${inr(m.save)}</span>`:''}</div><p class="note">${esc(it.nowNote||'')}</p>${storeLine(it,true)}
+  <div style="margin:10px 0">${chartSvg(it,true)}</div>
+  <table class="stack"><thead><tr><th>Month</th><th style="text-align:right">Price</th><th>What happened</th></tr></thead><tbody>${[...(it.hist||[])].sort((a,b)=>mIdx(b.d)-mIdx(a.d)).map(p=>`<tr><td>${esc(mon(p.d))}</td><td class="num">${inr(p.p)}</td><td>${esc(p.n||'')}${p.p===m.lo?' <b style="color:var(--price)">· lowest</b>':''}</td></tr>`).join('')}</tbody></table>
+  <h3 style="margin-top:18px">💳 Bank & card offers</h3><ul class="deal-cards">${(it.cards||[]).map(c=>`<li><b>${esc(c.bank)}</b> — ${esc(c.off)}</li>`).join('')||'<li>None reported</li>'}</ul>
+  <p style="margin-top:10px">${esc(it.why||'')}</p>${it.fromHike?'<p class="note">This product’s price was raised in 2026, so part of this “drop” only undoes the hike.</p>':''}${it.mrp?'<p class="note">This discount is measured against MRP, which is often higher than the usual selling price.</p>':''}
+  <div class="row"><button class="b" data-dealimg="${esc(it.id)}">⬇ Download graph (1920×1080)</button><button class="b alt" data-dtladd="${esc(k)}">Add to script</button>${safeUrl(it.src)?`<a href="${esc(it.src)}" target="_blank" rel="noopener">Source</a>`:''}</div>`;
+  $('#dtl').hidden=false;document.body.style.overflow='hidden'};
+const dealImg=async id=>{const it=((S.deals&&S.deals.items)||[]).find(x=>x.id===id);if(!it)return;const m=dealMath(it);
+  const cs=getComputedStyle(document.documentElement),a1=cs.getPropertyValue('--a1').trim()||'#db2777',a2=cs.getPropertyValue('--a2').trim()||'#f97316';
+  let svg=chartSvg(it,true).replace(/var\(--a1\)/g,a1).replace(/var\(--price\)/g,'#22c55e').replace(/var\(--line\)/g,'#ffffff22').replace(/var\(--mute\)/g,'#cbd5e1').replace(/var\(--card\)/g,'#0b1020').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');
+  const im=new Image();const u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src=u});
+  const c=document.createElement('canvas');c.width=1920;c.height=1080;const g=c.getContext('2d');const bg=g.createLinearGradient(0,0,1920,1080);bg.addColorStop(0,'#0b1020');bg.addColorStop(1,'#1e1b4b');g.fillStyle=bg;g.fillRect(0,0,1920,1080);
+  g.fillStyle=a2;g.fillRect(0,0,1920,10);g.fillStyle='#fff';g.font='800 72px system-ui,sans-serif';g.fillText(it.name,90,150);g.font='500 38px system-ui,sans-serif';g.fillStyle='#cbd5e1';g.fillText((it.variant||'')+' · '+it.store+' · last 12 months',90,210);
+  g.font='900 110px system-ui,sans-serif';g.fillStyle='#22c55e';g.fillText(inr(it.now),90,345);const w=g.measureText(inr(it.now)).width;g.font='600 54px system-ui,sans-serif';g.fillStyle='#94a3b8';g.fillText(inr(m.hi),120+w,345);g.fillRect(120+w,328,g.measureText(inr(m.hi)).width,5);
+  if(m.pct){g.fillStyle=a1;const t='↓ '+m.pct+'%';g.font='900 80px system-ui,sans-serif';const tw=g.measureText(t).width;g.beginPath();g.roundRect(1830-tw-60,70,tw+60,120,24);g.fill();g.fillStyle='#fff';g.fillText(t,1830-tw-30,160)}
+  g.drawImage(im,70,400,1780,607);URL.revokeObjectURL(u);
+  c.toBlob(b=>b&&saveFile((it.name+' price history').replace(/[^A-Za-z0-9]+/g,'-')+'.png',b),'image/png')};
+
+const upcomingView=()=>{
+  const P=S.phones||{};
+  const up=(P.upcoming||[]).map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.date)}</td><td>${esc(u.status||'')}</td><td>${esc(u.specs||'')}</td><td class="num">${esc(u.price||'')}</td><td><label class="pick"><input type="checkbox" data-k="${esc('u:'+u.name)}" ${S.sel.has('u:'+u.name)?'checked':''}> Script</label></td></tr>`).join('');
+  return `<div class="sec-h"><h2>Recent launches</h2><span class="sub">Newest first, with launch prices</span></div>${phoneTable(P.recent||[],'recent')}
+  <div class="sec-h" style="margin-top:34px"><h2>Upcoming launches · రాబోయే ఫోన్లు</h2><span class="sub">Dates marked expected aren't confirmed by the brand</span></div>
+  <table class="stack"><thead><tr><th>Product</th><th>Date</th><th>Status</th><th>Key specs</th><th style="text-align:right">Price</th><th>Add</th></tr></thead><tbody>${up}</tbody></table>`};
+
+const VT={bulletin:'Daily tech news bulletin',top5:'Top 5 countdown',launch:'Launch / full features explainer',compare:'Comparison',shorts:'YouTube Shorts (60 sec)'};
+const opts=(m,cur)=>Object.entries(m).map(([k,v])=>`<option value="${esc(k)}" ${k===cur?'selected':''}>${esc(v)}</option>`).join('');
+const studioView=()=>{
+  const sel=[...S.sel.values()];
+  return `<div class="sec-h"><h2>Script studio</h2><span class="sub">Pick stories or phones anywhere, then write the video script here</span></div>
+  <div class="studio"><div class="f">
+   <label>Language<select id="lang">${opts(LANGS,S.opt.lang)}</select></label>
+   <label>Video type<select id="vtype">${opts(VT,S.opt.vtype)}</select></label>
+   <label>Length<select id="vlen">${opts({'60 seconds':'60 seconds','3 minutes':'3 minutes','6 minutes':'6 minutes','10 minutes':'10 minutes'},S.opt.vlen)}</select></label>
+   <label>Extra instructions (optional)<textarea id="extra" rows="3" placeholder="e.g. add my catchphrase, focus on students">${esc(S.opt.extra)}</textarea></label>
+   <div><b>Selected (${sel.length})</b><ul class="sel">${sel.map(s=>`<li>${esc(s.title||s.name)}</li>`).join('')||'<li class="note">Nothing selected — tick "Add to script" on any card or row.</li>'}</ul></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b" id="gen" ${S.sample?'':'disabled'}>Write script</button><button class="b alt" id="stop" hidden>Stop</button></div>
+   <p class="note" id="sNote">${S.sample?'Scripts use only the facts in your selection, so prices and dates stay accurate.':'The script writer is not available in this view. Open the app from claude.ai while signed in.'}</p>
+  </div><div><div id="out">${esc(S.lastOut||'Your script, titles, thumbnail text, description and tags will appear here.')}</div>
+  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="b alt" id="copy">Copy script</button><button class="b alt" id="save" ${S.uid?'':'disabled'}>Save script</button><span class="note" id="cNote"></span></div>
+  ${S.saved.length?`<h3 style="margin:24px 0 8px">Saved scripts</h3><ul class="reqs">${S.saved.map(s=>`<li><span>${esc(s.title)} <span class="note">${esc(s.at)}</span></span><span><button class="chip" data-load="${esc(s.id)}">Open</button> <button class="chip" data-delscript="${esc(s.id)}">Delete</button></span></li>`).join('')}</ul>`:''}
+  </div></div>`};
+
+const topicsView=()=>`<div class="sec-h"><h2>Request topics · కావాల్సిన టాపిక్స్</h2><span class="sub">The next daily update researches these and adds them to the rundown</span></div>
+  <form id="reqF" class="tools"><input id="reqT" placeholder="e.g. Samsung Galaxy S27 launch date and price" style="flex:1 1 280px" maxlength="200"><button class="b">Add topic</button></form>
+  <ul class="reqs" style="list-style:none;padding:0">${S.reqs.map(r=>`<li><span>${esc(r.text)} <span class="tag">${esc(r.status||'pending')}</span></span><button class="chip" data-delreq="${esc(r.id)}">Remove</button></li>`).join('')||'<li class="note">No topics yet.</li>'}</ul>`;
+
+const archiveView=()=>{const d=S.days.find(x=>x.date===S.archive)||S.days[0];return `<div class="tools"><label>Pick a day <select id="arch">${S.days.map(x=>`<option value="${esc(x.date)}" ${d&&x.date===d.date?'selected':''}>${esc(x.label||x.date)}</option>`).join('')}</select></label></div>${dayView(d,'Archive')}`};
+
+const importantView=()=>{const items=[];S.days.slice(0,3).forEach(d=>(d.items||[]).forEach(i=>{if((i.star||1)>=3)items.push([i,d.date,d.label])}));
+  return `<div class="sec-h"><h2>Very important · తప్పక చేయాల్సిన వీడియోలు</h2><span class="sub">Top stories from the last three days — make these videos first</span></div>${items.length?`<div class="grid">${items.map(([i,dt])=>card(i,dt)).join('')}</div>`:'<div class="empty">No very important stories flagged yet.</div>'}`};
+
+const render=()=>{
+  const h=(location.hash||'#today').slice(1), v=$('#view');
+  if(h==='design'&&$('#designRoot')){tray();window.UMA_design&&window.UMA_design.refresh();return}
+  document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  const P=S.phones||{};
+  v.innerHTML= h==='yesterday'?dayView(S.days[1],'Yesterday · నిన్నటి వార్తలు')
+   :h==='important'?importantView()
+   :h==='mobiles'?groupView(P.brackets,'Top mobiles by price · ధర ప్రకారం టాప్ ఫోన్లు','Best picks in each budget')
+   :h==='best'?groupView(P.best,'Best camera, gaming & all-rounder phones','Category winners across budgets')
+   :h==='deals'?dealsView():h==='upcoming'?upcomingView():h==='broll'?brollView():h==='design'?'<div id="designMount" class="empty">Loading designer…</div>':h==='studio'?studioView():h==='topics'?topicsView():h==='archive'?archiveView()
+   :dayView(S.days[0],'Today · ఈరోజు టెక్ వార్తలు');
+  const d0=S.days[0];
+  $('#fToday').textContent=d0?(d0.items||[]).length:'0';
+  $('#fHot').textContent=d0?(d0.items||[]).filter(i=>(i.star||1)>=3).length:'0';
+  $('#fPhones').textContent=S.phones?[...(P.brackets||[]),...(P.best||[])].reduce((n,b)=>n+(b.items||[]).length,0):'0';
+  if(d0)$('#mastDate').textContent=(d0.label||d0.date)+' · auto-updated every hour';
+  tray();drawThumbs();
+  if(h==='design'){const m=$('#designMount');if(m&&window.UMA_design)window.UMA_design.mount(m)}
+};
+const tray=()=>{const n=S.sel.size;$('#tray').hidden=!n||location.hash==='#studio';$('#trayTxt').textContent=n+' selected for your next video'};
+
+const lookup=k=>{
+  const [t,a,...r]=k.split(':'),rest=r.join(':');
+  if(t==='n'){const d=S.days.find(x=>x.date===a);return d&&(d.items||[]).find(i=>i.id===rest)}
+  if(t==='d'){const it=((S.deals&&S.deals.items)||[]).find(x=>x.id===rest||x.id===a);if(!it)return;const m=dealMath(it);return {id:'d-'+it.id,name:it.name+' ('+it.variant+')',title:it.name+' price drop',price:inr(m.best)+' (was '+inr(m.hi)+')',tag:'Price drop '+m.pct+'%',summary:it.why,points:['Store: '+it.store,'Launch price: '+inr(it.launch.p)+' ('+mon(it.launch.d)+')','1-year high: '+inr(m.hi),'Now: '+it.nowNote,'Lowest in 1 year: '+inr(m.lo)+' — '+(it.low&&it.low.note||''),...(it.cards||[]).map(c=>'Card offer: '+c.bank+' — '+c.off),...(it.fromHike?['Note: price was hiked in 2026; this drop is from the hiked price']:[])],src:it.src,url:it.src,cat:it.cat}}
+  if(t==='u')return (S.phones?.upcoming||[]).find(u=>u.name===[a,...r].join(':'));
+  const P=S.phones||{};for(const g of [...(P.brackets||[]),...(P.best||[]),{id:'recent',items:P.recent||[]}])if(g.id===a){const p=(g.items||[]).find(x=>x.name===rest);if(p)return {...p,group:g.label||'Recent launches'}}
+};
+
+document.addEventListener('input',e=>{if(e.target.id==='dQ'){DS.q=e.target.value;const p=e.target.selectionStart;render();const n=$('#dQ');if(n){n.focus();n.setSelectionRange(p,p)}}});
+document.addEventListener('change',e=>{
+  const k=e.target.dataset&&e.target.dataset.k;
+  if(k){if(e.target.checked){const o=lookup(k);if(o)S.sel.set(k,o)}else S.sel.delete(k);tray();return}
+  if(e.target.id==='arch'){S.archive=e.target.value;render()}
+  if(e.target.id==='bsrc'){S.bsrc=e.target.value;render()}
+  if(e.target.id==='dSort'){DS.sort=e.target.value;render()}if(e.target.id==='dCat'){DS.cat=e.target.value;render()}if(e.target.id==='dStore'){DS.store=e.target.value;render()}if(e.target.id==='dCard'){DS.card=e.target.checked;render()}
+  if(e.target.id==='pvUp'&&PV&&e.target.files.length){const en=PV.g[PV.i];upload(PV.k,[...e.target.files],en.t==='main'?'main':'s'+en.i);e.target.value='';return}
+  if(e.target.dataset&&e.target.dataset.up){upload(e.target.dataset.up,[...e.target.files]);e.target.value=''}
+  if(['lang','vtype','vlen'].includes(e.target.id)){S.opt[e.target.id]=e.target.value;try{localStorage.setItem('umaOpt',JSON.stringify(S.opt))}catch{}}
+});
+document.addEventListener('input',e=>{if(e.target.id==='extra'){S.opt.extra=e.target.value;return}if(e.target.id==='q'){S.q=e.target.value.toLowerCase();const pos=e.target.selectionStart;render();const q=$('#q');if(q){q.focus();q.setSelectionRange(pos,pos)}}});
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.cat){S.cat=t.dataset.cat;render();return}
+  if(t.id==='trayGo'){location.hash='#studio';return}
+  if(t.id==='trayClear'){S.sel.clear();render();return}
+  if(t.id==='gen')return gen();
+  if(t.id==='zipAll'){t.disabled=true;try{await zipAll()}finally{t.disabled=false}return}
+  if(t.id==='pvX'){closePV();return}
+  if(t.dataset.accent){setAccent(t.dataset.accent);return}
+  if(t.dataset.pvcol&&PV){const o=lookup(PV.k);const m={...(S.themes||{}),[ident(o)]:t.dataset.pvcol};S.themes=m;pvColours(PV.k);openPV(PV.k,PV.i);try{await S.db.doc('themes/all').set({map:m})}catch{}return}
+  if(t.dataset.dtl){openDtl(t.dataset.dtl);return}
+  if(t.dataset.aiimg){aiDlg(t.dataset.aiimg);return}
+  {const dd=t.closest&&t.closest('[data-deal]');if(dd){dealDlg(dd.dataset.deal);return}}
+  if(t.dataset.dealimg){dealImg(t.dataset.dealimg).catch(()=>flash('Could not make the image'));return}
+  if(t.dataset.aigo){aiGo(t.dataset.aigo,t);return}
+  if('dtlx' in t.dataset){closeDtl();return}
+  if(t.dataset.dtlgen){genExplain(t.dataset.dtlgen);return}
+  if(t.dataset.dtlcopy){const k=t.dataset.dtlcopy,o=lookup(k);try{await navigator.clipboard.writeText(dtlText(k,o,exOf(k)));flash('Copied.')}catch{flash('Copy blocked by the browser.')}return}
+  if(t.dataset.dtladd){const k=t.dataset.dtladd,o=lookup(k);if(o){S.sel.set(k,o);tray();flash('Added to your next script.')}return}
+  if(t.id==='pvNone'&&PV){const e=PV.g[PV.i],slot=e.t==='main'?'main':'s'+e.i,sl={...slotsOf(PV.k)};sl[slot]=sl[slot]==='none'?undefined:'none';if(!sl[slot])delete sl[slot];try{await photoSet(PV.k,photosOf(PV.k),sl);setTimeout(()=>PV&&openPV(PV.k,PV.i),400)}catch(err){flash('Could not update: '+(err.message||err.code))}return}
+  if(t.id==='pvPrev'&&PV){openPV(PV.k,PV.i-1);return}
+  if(t.id==='pvNext'&&PV){openPV(PV.k,PV.i+1);return}
+  if(t.id==='pvDl'&&PV){const P2=PV;let b=P2.blob;if(!b&&P2.g[P2.i].t!=='photo'){t.disabled=true;t.textContent='Preparing…';try{b=await toBlob($('#pvCv'))}catch{}t.disabled=false;t.textContent='Download'}if(b)await saveFile(entryName(P2.k,P2.g[P2.i]),b);else flash('Could not prepare this image.');return}
+  if(t.dataset.pv){if(t.closest('#dtl'))closeDtl();const [k,n]=t.dataset.pv.split('|#');openPV(k,+n||0);return}
+  if(t.dataset.pvph){const [k,id]=t.dataset.pvph.split('|');const g=gal(k);const n=g.findIndex(e=>e.t==='photo'&&e.p.id===id);openPV(k,n<0?0:n);return}
+  if(t.dataset.cover){const [k,id]=t.dataset.cover.split('|');const ps=photosOf(k),p=ps.find(x=>x.id===id);if(!p)return;try{await photoSet(k,[p,...ps.filter(x=>x.id!==id)]);flash('Photo will now appear in the images.')}catch(e){flash('Could not update: '+(e.message||e.code))}return}
+  if(t.dataset.spng){const [k,i]=t.dataset.spng.split('|#');const o=lookup(k),sp=specsOf(k,o);const b=await specBlob(k,+i);if(b)await saveFile(fname(k,o||{})+'-'+(SPECT[sp[+i].t]||SPECT.info)[0].replace(/[^A-Za-z]+/g,'-').toLowerCase()+'.png',b);return}
+  if(t.dataset.zipk){t.disabled=true;try{await zipItem(t.dataset.zipk)}finally{t.disabled=false}return}
+  if(t.dataset.png){const k=t.dataset.png,o=lookup(k);const b=await cardBlob(k);if(b)await saveFile(fname(k,o||{})+'.png',b);return}
+  if(t.dataset.dlph||t.dataset.rmph){const [k,id]=(t.dataset.dlph||t.dataset.rmph).split('|');const p=photosOf(k).find(x=>x.id===id);if(!p)return;
+    if(t.dataset.dlph){try{const r=await fetch(p.url);await saveFile(p.name||'photo.jpg',await r.blob())}catch{flash('Could not fetch the photo.')}return}
+    try{const sl={...slotsOf(k)};for(const s in sl)if(sl[s]===id)delete sl[s];await photoSet(k,photosOf(k).filter(x=>x.id!==id),sl);if(S.assets)S.assets.delete(id).catch(()=>{})}catch(e){flash('Could not remove: '+(e.message||e.code))}return}
+  if(t.id==='stop'){S.ctrl&&S.ctrl.abort();return}
+  if(t.id==='copy'){try{await navigator.clipboard.writeText($('#out').textContent);$('#cNote').textContent='Copied.'}catch{$('#cNote').textContent='Copy blocked — select the text and copy it.'}return}
+  if(t.id==='save')return saveScript();
+  if(t.dataset.load){const s=S.saved.find(x=>x.id===t.dataset.load);if(s){S.lastOut=s.text;render()}return}
+  if(t.dataset.delscript&&S.db&&S.uid){try{await S.db.collection('data/users/'+S.uid).doc(t.dataset.delscript).delete()}catch{}return}
+  if(t.dataset.delreq&&S.db){try{await S.db.collection('requests').doc(t.dataset.delreq).delete()}catch{}return}
+});
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='reqF')return;e.preventDefault();
+  const v=$('#reqT').value.trim();if(!v||!S.db)return;
+  try{await S.db.collection('requests').add({text:v,status:'pending',created:new Date().toISOString()});$('#reqT').value=''}catch(err){alertNote('Could not save the topic: '+(err.message||err.code))}
+});
+const alertNote=m=>{const n=document.createElement('div');n.className='empty';n.textContent=m;$('#view').prepend(n)};
+
+const gen=async()=>{
+  if(!S.sample)return;
+  const sel=[...S.sel.values()];
+  if(!sel.length){$('#sNote').textContent='Select at least one story or phone first.';return}
+  const lang=S.opt.lang,vt=VT[S.opt.vtype],len=S.opt.vlen,extra=(S.opt.extra||'').trim();
+  const facts=[...S.sel.entries()].map(([k,o])=>{const f=factsOf(o),ex=exOf(k);if(ex)f.explained={specs:ex.items,pros:ex.pros,cons:ex.cons,verdict:ex.verdict_en};return f});
+  const prompt=`You write YouTube video scripts for "Uma Telugu Tech", a Telugu-language technology channel from Andhra Pradesh/Telangana.
+Video type: ${vt}. Target length: ${len} of spoken narration.
+Language: ${LANGS[lang]}. ${lang==='te'?'Write in Telugu script; keep product names, specs and units (GB, mAh, Hz, MP) in English.':lang==='mix'?'Write mostly in Telugu script, naturally mixing common English tech words, the way Telugu tech YouTubers talk.':lang==='tanglish'?'Write Telugu words in English letters (e.g. "Namaskaram andi, ee roju...").':'Write in simple Indian English.'}
+Today is ${S.days[0]?.date||''}.
+STRICT RULES: Use ONLY the facts in the JSON below. Never invent specs, prices, dates or claims. If a price or date is marked expected/estimated, say it is expected. Say prices can change with offers. Keep it friendly and energetic.
+${extra?'Creator instructions: '+extra+'\n':''}
+Output, in plain text with these headings:
+TITLE OPTIONS (3, under 70 characters, Telugu + English mix)
+THUMBNAIL TEXT (3 options, max 4 words each)
+SCRIPT — with section labels and approximate timestamps: [HOOK 0:00], [INTRO] starting "Namaskaram andi, welcome to Uma Telugu Tech", one section per item, [OUTRO] with like, subscribe and bell-icon request. Add [B-ROLL: ...] cues for visuals.
+YOUTUBE DESCRIPTION (about 120 words)
+TAGS (15, comma separated) and HASHTAGS (5)
+
+FACTS JSON:
+${JSON.stringify(facts)}`;
+  S.ctrl=new AbortController();$('#gen').disabled=true;$('#stop').hidden=false;$('#out').textContent='Writing…';
+  try{const r=await S.sample(prompt,{signal:S.ctrl.signal,modelTier:'default',cache:false,onText:({text})=>{$('#out').textContent=text}});S.lastOut=r.text;$('#out').textContent=r.text;$('#sNote').textContent=r.truncated?'The script was cut short — try a shorter length.':'Done. Check names and prices once before recording.'}
+  catch(err){if(err&&err.text)S.lastOut=err.text;$('#sNote').textContent=err&&err.code==='rate_limited'?'Too many requests — wait a minute and try again.':err&&err.code==='not_granted'?'Script writing was not allowed in this view.':'Stopped. '+((err&&err.message)||'')}
+  finally{$('#gen')&&($('#gen').disabled=false);$('#stop')&&($('#stop').hidden=true);S.ctrl=null}
+};
+const saveScript=async()=>{
+  const text=$('#out').textContent;if(!S.db||!S.uid||!text||text.length<40)return;
+  const first=(text.split('\n').find(l=>l.trim()&&!/TITLE OPTIONS/i.test(l))||'Script').replace(/^[\s\d.\-*]+/,'').slice(0,80);
+  try{await S.db.collection('data/users/'+S.uid).add({title:first,text,at:new Date().toLocaleString('en-IN')});$('#cNote').textContent='Saved.'}catch(err){$('#cNote').textContent='Save failed: '+(err.message||err.code)}
+};
+
+const drawIcon=(c,name,pk)=>{Q=PAL[pk]||PAL.mobiles;(ICON[name]||SICON[name]||ICON.gadgets)(c)};
+{let a='multi';try{a=localStorage.getItem('umaAccent')||'multi'}catch{}setAccent(a)}
+window.UMA={S,lookup,specsOf,photosOf,cardBlob,specBlob,saveFile,flash,render,drawIcon,ICONS:[...Object.keys(ICON),...Object.keys(SICON).filter(n=>n!=='info')],PALS:Object.keys(PAL)};
+document.addEventListener('paste',e=>{const z=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('[data-dropk]');if(!z)return;const files=[...(e.clipboardData&&e.clipboardData.files||[])].filter(f=>f.type.startsWith('image/'));e.preventDefault();if(!files.length){flash('No image copied yet — right-click a photo on the brand site and choose “Copy image”.');return}upload(z.dataset.dropk,files)});
+document.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('[data-dropk]');if(z){e.preventDefault();z.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('[data-dropk]');if(z)z.classList.remove('over')});
+document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('[data-dropk]');if(!z)return;e.preventDefault();z.classList.remove('over');const files=[...(e.dataTransfer&&e.dataTransfer.files||[])].filter(f=>f.type.startsWith('image/'));if(files.length)upload(z.dataset.dropk,files);else flash('Drop an image file (JPG, PNG or WebP).')});
+window.addEventListener('hashchange',()=>{render();window.scrollTo({top:0})});
+render();
+
+(async()=>{
+  loadTimer=setTimeout(()=>{if(!loaded)$('#view').innerHTML='<div class="empty">The rundown can\'t be reached yet. Check you are signed in to claude.ai and online; it will appear by itself when it connects.</div>'},10000);
+  const [db,user,sample,assets,dl]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('sample'),claude.use('assets'),claude.use('downloads')]);
+  S.db=db;S.user=user;S.sample=sample;S.assets=assets;S.dl=dl;
+  if(!db){clearTimeout(loadTimer);$('#view').innerHTML='<div class="empty">Sign in to claude.ai to load the daily rundown.</div>';return}
+  try{S.uid=user?await user.id():null}catch{S.uid=null}
+  const done=()=>{loaded=true;clearTimeout(loadTimer)};
+  db.collection('news').orderBy('date','desc').limit(30).onSnapshot(s=>{S.days=s.docs.map(d=>d.data());if(!s.metadata.fromCache)done();render()},()=>{done();render()});
+  db.collection('explain').limit(1000).onSnapshot(s=>{const m={};s.docs.forEach(d=>{m[d.id]=d.data()});S.explain=m;if(DTLK)openDtl(DTLK);render()},()=>{});
+  db.doc('links/all').onSnapshot(s=>{S.links=(s.exists&&s.data().map)||{};render()},()=>{});
+  db.doc('themes/all').onSnapshot(s=>{S.themes=(s.exists&&s.data().map)||{};render()},()=>{});
+  db.collection('photos').limit(1000).onSnapshot(s=>{const m={};s.docs.forEach(d=>{m[d.id]=d.data()});S.photos=m;render()},()=>{});
+  db.doc('deals/current').onSnapshot(s=>{S.deals=s.exists?s.data():null;if(location.hash==='#deals')render()},()=>{});
+  db.doc('phones/current').onSnapshot(s=>{S.phones=s.exists?s.data():null;render()},()=>{});
+  db.collection('requests').orderBy('created','desc').limit(100).onSnapshot(s=>{S.reqs=s.docs.map(d=>({id:d.id,...d.data()}));if(location.hash==='#topics')render()},()=>{});
+  if(S.uid)db.collection('data/users/'+S.uid).limit(50).onSnapshot(s=>{S.saved=s.docs.map(d=>({id:d.id,...d.data()})).reverse();if(location.hash==='#studio')render()},()=>{});
+})();
+}
+</script>
+<script src="studio.js"></script>
+<script>if(location.hash==='#design'&&window.UMA)window.UMA.render()</script>
+</body>
+</html>
