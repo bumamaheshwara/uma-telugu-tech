@@ -1,0 +1,29 @@
+{
+  "site": {
+    "name": "Uma Telugu Tech",
+    "tagline": "The gadgets I review on my Telugu tech channel, all in one place. Every link takes you straight to Amazon or Flipkart.",
+    "youtube": "https://www.youtube.com/@umatelugutech"
+  },
+  "products": [
+    {
+      "title": "Apple Mac mini (M4)",
+      "cat": "Computers",
+      "icon": "mini",
+      "img": "",
+      "amazon": "https://link.amazon/B07SCSOIe",
+      "amazonPrice": null,
+      "flipkart": "",
+      "flipkartPrice": null,
+      "mrp": null,
+      "rating": null,
+      "badge": "Reviewed",
+      "pick": 1,
+      "note": "Tiny, silent and powerful. Watch my full Telugu review before you buy.",
+      "video": "https://www.youtube.com/watch?v=XNbuIAyGR2s",
+      "offers": [],
+      "coupon": "",
+      "couponNote": "",
+      "hidden": false
+    }
+  ]
+}
