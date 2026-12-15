@@ -2,8 +2,8 @@
 
 Live page: https://bumamaheshwara.github.io/uma-telugu-tech/store/
 
-## Easiest: the admin page
-Open https://bumamaheshwara.github.io/uma-telugu-tech/store/admin.html, connect your GitHub key once
+## Easiest: your private edit page
+Open https://bumamaheshwara.github.io/uma-telugu-tech/store/umasmikin.html, connect your GitHub key once
 (instructions are on the page), then add products with photo, links, prices, card offers and coupons.
 Only someone with your GitHub key can save changes.
 
