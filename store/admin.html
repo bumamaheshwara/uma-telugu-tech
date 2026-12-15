@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Store Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f2,#16120f);--card:light-dark(#fff,#221c18);--ink:light-dark(#1d1714,#f3ece5);--mute:light-dark(#6c625b,#b3a89f);--line:light-dark(#e4d9cd,#3a3029);--red:#b3122e;--amz:#ff9900;--fk:#2874f0;--good:light-dark(#0b7a3e,#5fd08e);--bad:light-dark(#c4142b,#ff7a8a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+header{background:var(--red);color:#fff;padding:14px max(4vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font:800 20px Archivo,sans-serif;margin:0 auto 0 0}
+header a{color:#fff;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:24px max(4vw,16px) 60px;display:grid;gap:24px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+h2{font:800 22px Archivo,sans-serif;margin:0 0 14px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.full{grid-column:1/-1}
+label{display:grid;gap:5px;font-size:14px;font-weight:600}
+label small{font-weight:400;color:var(--mute)}
+input,select,textarea{font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+textarea{min-height:70px;resize:vertical}
+input:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:3px solid var(--fk);outline-offset:2px}
+.store{border-radius:12px;padding:14px;display:grid;gap:10px;border:2px solid}
+.store.a{border-color:var(--amz)}.store.f{border-color:var(--fk)}
+.btn{font:600 16px Inter,sans-serif;border:0;border-radius:10px;padding:11px 18px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.red{background:var(--red);color:#fff}.btn.line{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.del{background:none;color:var(--bad);border:1px solid var(--bad)}
+.btn:disabled{opacity:.5;cursor:wait}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.photo{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.thumb{width:120px;height:90px;border-radius:10px;border:1px dashed var(--line);background:#fff center/contain no-repeat;display:grid;place-items:center;color:#999;font-size:13px;flex:none}
+.list{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px}
+.item .thumb{width:72px;height:56px}
+.item h3{font-size:16px;margin:0 0 2px}.item p{margin:0;font-size:14px;color:var(--mute)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;margin:2px 4px 2px 0;color:#fff}
+.msg{font-size:14px;font-weight:600}.ok{color:var(--good)}.err{color:var(--bad)}
+ol{padding-left:20px;margin:8px 0 16px}ol li{margin:4px 0}
+code{background:var(--bg);padding:1px 6px;border-radius:6px;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:640px){.form{grid-template-columns:1fr}.item{grid-template-columns:60px minmax(0,1fr)}.item .actions{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><h1>Uma Telugu Tech · Store admin</h1><a href="./" target="_blank" rel="noopener">View store ↗</a></header>
+<main>
+ <section class="panel" id="login">
+  <h2>Connect your GitHub (one time)</h2>
+  <p>Changes are saved to your GitHub repository, so only someone with your GitHub key can edit the store.</p>
+  <ol>
+   <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> while logged in.</li>
+   <li>Token name: <code>store admin</code>. Expiration: 1 year (or your choice).</li>
+   <li>Repository access: <b>Only select repositories</b> → <code>uma-telugu-tech</code>.</li>
+   <li>Permissions → Repository permissions → <b>Contents: Read and write</b>.</li>
+   <li>Click <b>Generate token</b>, copy it, and paste it below.</li>
+  </ol>
+  <form class="actions" id="tf">
+   <input id="token" type="password" placeholder="github_pat_…" autocomplete="off" style="flex:1 1 280px" aria-label="GitHub token">
+   <button class="btn red">Connect</button>
+  </form>
+  <p class="msg" id="tmsg" role="status"></p>
+  <p style="font-size:14px;color:var(--mute)">The key is kept only in this browser on this device. Never share it with anyone.</p>
+ </section>
+
+ <div id="app" hidden style="display:grid;gap:24px">
+  <section class="panel">
+   <h2 id="formTitle">Add a product</h2>
+   <form class="form" id="f" autocomplete="off">
+    <label class="full">Product name *<input name="title" required maxlength="140" placeholder="Apple Mac mini (M4)"></label>
+    <div class="store a"><b>Amazon</b>
+     <label>Affiliate link<input name="amazon" type="url" placeholder="https://amzn.to/…"></label>
+     <label>Price (₹)<input name="amazonPrice" type="number" min="0" step="1"></label></div>
+    <div class="store f"><b>Flipkart</b>
+     <label>ExtraPe link<input name="flipkart" type="url" placeholder="https://fkrt.co/…"></label>
+     <label>Price (₹)<input name="flipkartPrice" type="number" min="0" step="1"></label></div>
+    <label>MRP (₹) <small>original price, shows "% off"</small><input name="mrp" type="number" min="0" step="1"></label>
+    <label>Category<input name="cat" list="cats" maxlength="40" placeholder="Mobiles"><datalist id="cats"></datalist></label>
+    <label class="full">Bank / card offers <small>one per line, e.g. 10% instant discount on HDFC cards</small><textarea name="offers" maxlength="400"></textarea></label>
+    <label>Coupon code <small>optional</small><input name="coupon" maxlength="30" style="text-transform:uppercase"></label>
+    <label>Coupon note <small>e.g. Flipkart only</small><input name="couponNote" maxlength="40"></label>
+    <label>YouTube review link<input name="video" type="url" placeholder="https://www.youtube.com/watch?v=…"></label>
+    <label>Badge <small>e.g. Bestseller</small><input name="badge" maxlength="24"></label>
+    <label>Rating <small>out of 5</small><input name="rating" type="number" min="0" max="5" step="0.1"></label>
+    <label>Order <small>1 shows first</small><input name="pick" type="number" min="0" step="1"></label>
+    <label class="full">Short note<textarea name="note" maxlength="200" placeholder="Why you recommend it, in one line."></textarea></label>
+    <div class="full photo">
+     <div class="thumb" id="thumb">No photo</div>
+     <label>Product photo <small>JPG/PNG/WebP, resized automatically</small><input type="file" id="file" accept="image/*"></label>
+     <button type="button" class="btn line" id="clearImg">Remove photo</button>
+    </div>
+    <label class="full" style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" name="hidden" style="width:22px;min-height:22px"> Hide from store (keep as draft)</label>
+    <div class="full actions">
+     <button class="btn red" id="save">Save product</button>
+     <button type="button" class="btn line" id="cancel" hidden>Cancel edit</button>
+     <span class="msg" id="msg" role="status"></span>
+    </div>
+   </form>
+  </section>
+
+  <section class="panel">
+   <h2>Your products <span id="n" style="color:var(--mute);font:500 16px Inter"></span></h2>
+   <div class="list" id="list"></div>
+  </section>
+
+  <section class="panel">
+   <h2>Store details</h2>
+   <form class="form" id="sf">
+    <label>Store name<input name="sname" maxlength="60"></label>
+    <label>YouTube channel link<input name="youtube" type="url"></label>
+    <label class="full">Tagline<textarea name="tagline" maxlength="220"></textarea></label>
+    <div class="full actions"><button class="btn">Save details</button><span class="msg" id="smsg" role="status"></span></div>
+   </form>
+  </section>
+
+  <p style="text-align:center"><button class="btn line" id="logout">Disconnect GitHub on this device</button></p>
+ </div>
+</main>
+
+<script>
+(() => {
+const OWNER = 'bumamaheshwara', REPO = 'uma-telugu-tech', BRANCH = 'main', DIR = 'store';
+const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/`;
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr = n => '₹' + Number(n).toLocaleString('en-IN');
+const f = $('#f');
+let token = '', data = null, sha = null, editing = -1, img = '', newPhoto = null;
+try { token = localStorage.getItem('storeToken') || ''; } catch (e) {}
+
+function toB64(str) { const bytes = new TextEncoder().encode(str); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(bin); }
+function fromB64(s) { const bin = atob(s.replace(/\n/g, '')); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); }
+
+async function gh(path, opts = {}) {
+  const r = await fetch(API + path + (opts.method ? '' : `?ref=${BRANCH}&t=${Date.now()}`), {
+    ...opts, headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) }
+  });
+  if (r.status === 404 && !opts.method) return null;
+  if (!r.ok) { const j = await r.json().catch(() => ({})); const e = new Error(j.message || r.statusText); e.status = r.status; throw e; }
+  return r.json();
+}
+
+async function loadData() {
+  const j = await gh(`${DIR}/products.json`);
+  if (j) { data = JSON.parse(fromB64(j.content)); sha = j.sha; }
+  else { data = { site: {}, products: [] }; sha = null; }
+  data.site ||= {}; data.products ||= [];
+}
+async function saveData(message) {
+  const body = { message, content: toB64(JSON.stringify(data, null, 2) + '\n'), branch: BRANCH };
+  if (sha) body.sha = sha;
+  const j = await gh(`${DIR}/products.json`, { method: 'PUT', body: JSON.stringify(body) });
+  sha = j.content.sha;
+}
+
+async function connect() {
+  $('#tmsg').className = 'msg'; $('#tmsg').textContent = 'Connecting…';
+  try {
+    await loadData();
+    try { localStorage.setItem('storeToken', token); } catch (e) {}
+    $('#login').hidden = true; $('#app').hidden = false;
+    render(); fillSite();
+  } catch (e) {
+    $('#tmsg').className = 'msg err';
+    $('#tmsg').textContent = e.status === 401 ? 'That key was not accepted. Check you copied the whole key.' : e.status === 403 ? 'The key needs "Contents: Read and write" on uma-telugu-tech.' : 'Could not connect: ' + e.message;
+  }
+}
+$('#tf').onsubmit = e => { e.preventDefault(); token = $('#token').value.trim(); if (token) connect(); };
+$('#logout').onclick = () => { try { localStorage.removeItem('storeToken'); } catch (e) {} location.reload(); };
+if (token) connect();
+
+function render() {
+  const ps = data.products;
+  $('#n').textContent = `(${ps.length})`;
+  $('#cats').innerHTML = [...new Set(ps.map(p => p.cat).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('');
+  $('#list').innerHTML = ps.length ? ps.map((p, i) => `
+   <div class="item">
+    <div class="thumb" style="${p.img ? `background-image:url('${esc(p.img)}')` : ''}">${p.img ? '' : 'No photo'}</div>
+    <div><h3>${esc(p.title)}${p.hidden ? ' <small style="color:var(--mute)">(hidden)</small>' : ''}</h3>
+     <p>${p.amazon ? `<span class="pill" style="background:var(--amz);color:#1d1714">Amazon ${p.amazonPrice ? inr(p.amazonPrice) : ''}</span>` : ''}${p.flipkart ? `<span class="pill" style="background:var(--fk)">Flipkart ${p.flipkartPrice ? inr(p.flipkartPrice) : ''}</span>` : ''}${p.coupon ? `<span class="pill" style="background:var(--red)">${esc(p.coupon)}</span>` : ''} ${esc(p.cat || '')}</p></div>
+    <div class="actions"><button class="btn line" data-edit="${i}">Edit</button><button class="btn del" data-del="${i}">Delete</button></div>
+   </div>`).join('') : '<p style="color:var(--mute)">No products yet. Add your first one above.</p>';
+}
+
+$('#list').onclick = async e => {
+  const ed = e.target.closest('[data-edit]'), dl = e.target.closest('[data-del]');
+  if (ed) {
+    editing = +ed.dataset.edit; const p = data.products[editing];
+    for (const el of f.elements) if (el.name) {
+      if (el.type === 'checkbox') el.checked = !!p[el.name];
+      else el.value = el.name === 'offers' ? (p.offers || []).join('\n') : (p[el.name] ?? '');
+    }
+    setImg(p.img || '', null); $('#formTitle').textContent = 'Edit product'; $('#cancel').hidden = false;
+    f.scrollIntoView({ behavior: 'smooth' });
+  }
+  if (dl) {
+    if (dl.dataset.confirm !== '1') { dl.dataset.confirm = '1'; dl.textContent = 'Tap again to delete'; setTimeout(() => { dl.dataset.confirm = ''; dl.textContent = 'Delete'; }, 3000); return; }
+    dl.disabled = true;
+    const i = +dl.dataset.del, title = data.products[i].title;
+    try { await loadData(); const k = data.products.findIndex(p => p.title === title); if (k > -1) data.products.splice(k, 1); await saveData(`Store: remove ${title}`); render(); reset(); }
+    catch (err) { alertMsg('Couldn’t delete: ' + err.message); dl.disabled = false; }
+  }
+};
+
+function reset() { f.reset(); editing = -1; setImg('', null); $('#formTitle').textContent = 'Add a product'; $('#cancel').hidden = true; }
+$('#cancel').onclick = reset;
+function setImg(path, photo) { img = path; newPhoto = photo; const t = $('#thumb'); const src = photo ? photo.url : path; t.style.backgroundImage = src ? `url('${src}')` : ''; t.textContent = src ? '' : 'No photo'; }
+$('#clearImg').onclick = () => { setImg('', null); $('#file').value = ''; };
+$('#file').onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+  setImg(img, { url: c.toDataURL('image/jpeg', 0.85) });
+};
+function alertMsg(t, ok) { $('#msg').className = 'msg ' + (ok ? 'ok' : 'err'); $('#msg').textContent = t; }
+const num = v => v === '' || v == null ? null : Number(v);
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'product';
+
+f.onsubmit = async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(f));
+  if (!d.amazon.trim() && !d.flipkart.trim()) return alertMsg('Add at least one store link (Amazon or Flipkart).');
+  $('#save').disabled = true; alertMsg('Saving…', true); $('#msg').className = 'msg';
+  try {
+    let path = img;
+    if (newPhoto) {
+      path = `img/${slug(d.title)}-${Date.now().toString(36)}.jpg`;
+      await gh(`${DIR}/${path}`, { method: 'PUT', body: JSON.stringify({ message: `Store: photo for ${d.title.trim()}`, content: newPhoto.url.split(',')[1], branch: BRANCH }) });
+    }
+    const prev = editing > -1 ? data.products[editing] : null;
+    const p = {
+      title: d.title.trim(), cat: (d.cat || 'Gadgets').trim(), icon: prev?.icon || 'home', img: path,
+      amazon: d.amazon.trim(), amazonPrice: num(d.amazonPrice), flipkart: d.flipkart.trim(), flipkartPrice: num(d.flipkartPrice),
+      mrp: num(d.mrp), rating: num(d.rating), badge: d.badge.trim(), pick: num(d.pick), note: d.note.trim(), video: d.video.trim(),
+      offers: d.offers.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 4), coupon: d.coupon.trim().toUpperCase(), couponNote: d.couponNote.trim(),
+      hidden: !!d.hidden
+    };
+    const oldTitle = prev?.title;
+    await loadData();
+    const k = oldTitle ? data.products.findIndex(x => x.title === oldTitle) : -1;
+    if (k > -1) data.products[k] = p; else data.products.push(p);
+    await saveData(`Store: ${k > -1 ? 'update' : 'add'} ${p.title}`);
+    alertMsg('Saved! Your store updates in about 1 minute.', true); reset(); render();
+  } catch (err) { alertMsg('Couldn’t save: ' + err.message); }
+  $('#save').disabled = false;
+};
+
+function fillSite() {
+  const s = data.site, sf = $('#sf').elements;
+  sf.sname.value = s.name || 'Uma Telugu Tech'; sf.youtube.value = s.youtube || 'https://www.youtube.com/@umatelugutech'; sf.tagline.value = s.tagline || '';
+}
+$('#sf').onsubmit = async e => {
+  e.preventDefault(); const sf = e.target.elements;
+  try { await loadData(); data.site = { name: sf.sname.value.trim(), youtube: sf.youtube.value.trim(), tagline: sf.tagline.value.trim() };
+    await saveData('Store: update details'); $('#smsg').className = 'msg ok'; $('#smsg').textContent = 'Saved.'; }
+  catch (err) { $('#smsg').className = 'msg err'; $('#smsg').textContent = err.message; }
+};
+})();
+</script>
+</body>
+</html>

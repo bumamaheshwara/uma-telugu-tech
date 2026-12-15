@@ -2,7 +2,12 @@
 
 Live page: https://bumamaheshwara.github.io/uma-telugu-tech/store/
 
-## Add or change a product (on github.com)
+## Easiest: the admin page
+Open https://bumamaheshwara.github.io/uma-telugu-tech/store/admin.html, connect your GitHub key once
+(instructions are on the page), then add products with photo, links, prices, card offers and coupons.
+Only someone with your GitHub key can save changes.
+
+## Or edit by hand on github.com
 1. Upload the product photo into `store/img/` (Add file → Upload files), e.g. `mac-mini.jpg`.
 2. Open `store/products.json`, click the pencil (Edit).
 3. Copy one product block `{ ... }`, paste it after a comma, and change the values:
