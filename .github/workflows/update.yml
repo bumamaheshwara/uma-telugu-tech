@@ -1,0 +1,28 @@
+name: Update private website
+on:
+  push: { branches: [desk] }
+permissions: { contents: read }
+concurrency: { group: desk, cancel-in-progress: false }
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Key
+        env: { KEY: "${{ secrets.FIREBASE_KEY }}" }
+        run: |
+          test -n "$KEY" || { echo "::error title=KEY::Secret FIREBASE_KEY is missing"; exit 1; }
+          printf '%s' "$KEY" > "$RUNNER_TEMP/key.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/key.json" >> "$GITHUB_ENV"
+      - run: npm ci --no-audit --no-fund
+      - name: Copy news to the database
+        id: sync
+        run: node sync.mjs
+      - name: Publish the page
+        if: steps.sync.outputs.deploy == 'true'
+        run: npx --yes firebase-tools@latest deploy --only hosting --project uma-tech-desk --non-interactive && node sync.mjs page-done
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/key.json"
